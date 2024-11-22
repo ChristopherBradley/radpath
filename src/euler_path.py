@@ -1,8 +1,6 @@
 import networkx as nx
 import numpy as np
 from scipy.spatial.distance import cosine
-from functools import reduce
-import operator
 
 def euler_path(edges, double_edges):
     """Create a route through the graph that is easy to follow and avoids turning back on itself"""
@@ -62,7 +60,7 @@ def separate_loops(ordered_edges):
     lenience = 5
     for node in nodes:
         if node in colour_dict[loop_number] and node not in current_loop[-lenience:]:
-            loop_number = (loop_number + 1) % 20
+            loop_number = (loop_number + 1) % 20    # We only have 20 colours
             current_loop = []
         colours.append(loop_number)
         current_loop.append(node)

@@ -91,6 +91,7 @@ def expand_edges(graph_augmented, graph_original):
     return double_edges
 
 if __name__ == '__main__':
+    frontend_edges = [[[496, 219], [703, 231]], [[703, 231], [587, 383]], [[587, 383], [496, 219]]]
     edges = [[(244, 313), (309, 421)], [(309, 421), (420, 359)], [(420, 359), (244, 313)], [(244, 313), (350, 237)],
              [(350, 237), (420, 359)], [(350, 237), (557, 134)]]
     double_edges = choose_double_edges(edges)
