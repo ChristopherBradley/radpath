@@ -104,9 +104,6 @@ def on_release(event):
     global last_press 
     circle = find_closest_circle(event.xdata, event.ydata)
 
-    with open("debug_log.txt", "a") as log_file:
-        log_file.write(f"Release: {circle}")
-
     # 1. If the circle isn't new then delete it
     if circle is not None and last_press.center == circle.center:
         if new_circle:
@@ -121,7 +118,41 @@ def on_release(event):
     if circle is None:
         circle = draw_circle(event.xdata, event.ydata)
 
+    # 3. if the edge is old then delete it, if not then create and draw it
+    new_connection = None
+    if (last_press, circle) in connections:
+        new_connection = (last_press, circle)
+    if (circle, last_press) in connections:
+        new_connection = (circle, last_press)
 
+    # 3. Draw a new line if there isn't one here already
+    if new_connection is None:
+
+        new_line = Line2D([last_press.center[0], last_press.center[0]],
+                          [circle.center[1], circle.center[1]], 
+                          color='red', linewidth=10)
+
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write(f"Creating a line: {new_line}\n")
+        
+        lines.append(new_line)
+        connections.append(connection)
+        ax.add_line(new_line)
+        fig.canvas.draw()
+
+    
+    # if start_circle and end_circle and start_circle != end_circle:
+    #     # Check if the line already exists
+    #     connection = (start_circle, end_circle)
+    #     if connection in connections or (end_circle, start_circle) in connections:
+    #         # Remove existing line
+    #         for line in lines:
+    #             if line.get_data() == ([start_circle.center[0], end_circle.center[0]],
+    #                                    [start_circle.center[1], end_circle.center[1]]):
+    #                 lines.remove(line)
+    #                 line.remove()
+    #                 break
+    #         connections.remove(connection)
 
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
@@ -152,4 +183,4 @@ new_circle = Circle(
 )
 
 
-new_circle.center
+
