@@ -163,7 +163,11 @@ def on_release(event):
 
 def on_key(event):
     if event.key == 'enter':
-        calculate_route()
+        try:
+            calculate_route()
+        except Exception as e:
+            with open("debug_log.txt", "a") as log_file:
+                log_file.write(f"An error occurred: {str(e)}\n")
 
 def calculate_route():
     with open("debug_log.txt", "a") as log_file:
@@ -213,7 +217,7 @@ def calculate_route():
             log_file.write(f"Adding a line\n")
         new_line = Line2D([edge[0][0] + x_change, edge[1][0] + x_change],
                           [edge[0][1] + y_change, edge[1][1] + y_change], 
-                          color='red') # colour_hex[self.colours[i]])
+                          color=colour_hex[colours[i]])
         with open("debug_log.txt", "a") as log_file:
             log_file.write(f"Added a line {new_line}\n")
         route_lines.append(new_line)
