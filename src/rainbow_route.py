@@ -104,55 +104,46 @@ def on_release(event):
     global last_press 
     circle = find_closest_circle(event.xdata, event.ydata)
 
-    # 1. If the circle isn't new then delete it
-    if circle is not None and last_press.center == circle.center:
-        if new_circle:
-            return
-        else:
-            circles.remove(circle)
-            circle.remove()
-            fig.canvas.draw()
-            return
-
-    # 2. Draw a new circle if there isn't one here already
+    # 1. Draw a new circle if there isn't one here already
     if circle is None:
         circle = draw_circle(event.xdata, event.ydata)
+    
+    # 2. If the circle isn't new then delete it
+    if not new_circle and last_press.center == circle.center:
+        circles.remove(circle)
+        circle.remove()
+        fig.canvas.draw()
+        return
 
-    # 3. if the edge is old then delete it, if not then create and draw it
-    new_connection = None
+    connection = None
     if (last_press, circle) in connections:
-        new_connection = (last_press, circle)
+        connection = (last_press, circle)
     if (circle, last_press) in connections:
-        new_connection = (circle, last_press)
+        connection = (circle, last_press)
+
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"connection {connection}\n")
 
     # 3. Draw a new line if there isn't one here already
-    if new_connection is None:
-
-        new_line = Line2D([last_press.center[0], last_press.center[0]],
-                          [circle.center[1], circle.center[1]], 
-                          color='red', linewidth=10)
-
-        with open("debug_log.txt", "a") as log_file:
-            log_file.write(f"Creating a line: {new_line}\n")
-        
+    if connection is None:
+        new_line = Line2D([last_press.center[0], circle.center[0]],
+                          [last_press.center[1], circle.center[1]], 
+                          color='black')
         lines.append(new_line)
         connections.append(connection)
         ax.add_line(new_line)
         fig.canvas.draw()
-
-    
-    # if start_circle and end_circle and start_circle != end_circle:
-    #     # Check if the line already exists
-    #     connection = (start_circle, end_circle)
-    #     if connection in connections or (end_circle, start_circle) in connections:
-    #         # Remove existing line
-    #         for line in lines:
-    #             if line.get_data() == ([start_circle.center[0], end_circle.center[0]],
-    #                                    [start_circle.center[1], end_circle.center[1]]):
-    #                 lines.remove(line)
-    #                 line.remove()
-    #                 break
-    #         connections.remove(connection)
+        
+    # #4. If the line isn't new then delete it    
+    else:
+        current_line = ([connection[0].center[0], connection[1].center[0]],
+                                   [connection[0].center[1], connection[1].center[1]])
+        for line in lines:
+            if line.get_data() == current_line:
+                lines.remove(line)
+                line.remove()
+                break
+        connections.remove(connection)
 
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
@@ -171,8 +162,12 @@ print("Setup complete")
 
 
 
+new_line = Line2D([0, 1],
+                          [2, 3], 
+                          color='black')
 
 
+new_line.get_data()
 
 new_circle = Circle(
     (5, 5), 
