@@ -9,32 +9,51 @@ import matplotlib.image as mpimg
 from matplotlib.patches import Circle
 from matplotlib.lines import Line2D
 import numpy as np
+import sys
 
+# +
 # %matplotlib widget
+
 print(matplotlib.get_backend())
+# -
 
 # Load the background image
 background_image = mpimg.imread('../data/map.png')
 
 # +
-fig, ax = plt.subplots()
-ax.plot(np.random.rand(10))
+# Image 
+image_width = background_image.shape[1]
+image_height = background_image.shape[0]
 
-def onclick(event):
-    print('%s click: button=%d, x=%d, y=%d, xdata=%f, ydata=%f' %
-          ('double' if event.dblclick else 'single', event.button,
-           event.x, event.y, event.xdata, event.ydata))
+# 11x8 is the largest figure size that fits fully inside my screen
+max_figure_width = 11
+max_figure_height = 8
 
-cid = fig.canvas.mpl_connect('button_press_event', onclick)
+image_width, image_height
 
 # +
-# Load the background image
-background_image = mpimg.imread('..data/map.png')
+if image_width/image_height < max_figure_width/max_figure_height:
+    print("height is the limiting factor")
+    figure_height = max_figure_height
+    figure_width = max_figure_height * image_width/image_height
+else:  
+    print("width is the limiting factor")
+    figure_width = max_figure_width
+    figure_height = max_figure_width * image_height/image_width
+    
+figure_width, figure_height
 
+# +
 # Create the figure and axes
-fig, ax = plt.subplots(figsize=(10, 8))
+print("Starting up")
+
+matplotlib.pyplot.close()
+fig, ax = plt.subplots(figsize=(figure_width, figure_height))  
 ax.imshow(background_image)
 ax.axis('off')
+
+# Adjustable variables
+circle_size = 15
 
 # Data structures to store circles and lines
 circles = []
@@ -42,72 +61,66 @@ lines = []
 connections = []
 
 # Interactive variables
-start_circle = None
-end_circle = None
+last_press = None
+last_line = None
+new_circle = True
 
 def find_closest_circle(x, y):
     """Find the closest circle to a point (x, y)."""
     for circle in circles:
         cx, cy = circle.center
         distance = np.sqrt((cx - x) ** 2 + (cy - y) ** 2)
-        if distance < 10:  # Radius threshold
+        if distance < circle_size:  # Radius threshold
             return circle
     return None
 
+def draw_circle(x, y):
+    """Draw a new circle and add it to the list"""
+    new_circle = Circle(
+        (x, y), 
+        circle_size, 
+        facecolor='none', 
+        edgecolor='black',
+        linewidth=1 
+    )
+    circles.append(new_circle)
+    ax.add_patch(new_circle)    
+    fig.canvas.draw()
+    return new_circle
+
 def on_click(event):
     """Handle mouse click events."""
-    global start_circle
-
-    if event.inaxes != ax:
-        return
-
-    # Check if clicking on an existing circle
-    circle = find_closest_circle(event.xdata, event.ydata)
-    if circle:
-        # Remove circle if it exists
-        circles.remove(circle)
-        circle.remove()
-    else:
-        # Add new circle
-        new_circle = Circle((event.xdata, event.ydata), 10, color='blue', alpha=0.7)
-        circles.append(new_circle)
-        ax.add_patch(new_circle)
+    global new_circle, last_press
     
-    start_circle = circle
-    fig.canvas.draw()
+    # 0. Draw a new circle if there isn't one here already
+    circle = find_closest_circle(event.xdata, event.ydata)
+    new_circle = circle is None
+    if new_circle:
+        circle = draw_circle(event.xdata, event.ydata)
+    last_press = circle
 
 def on_release(event):
     """Handle mouse release events."""
-    global start_circle, end_circle
+    global last_press 
+    circle = find_closest_circle(event.xdata, event.ydata)
 
-    if event.inaxes != ax:
-        return
-
-    end_circle = find_closest_circle(event.xdata, event.ydata)
-
-    if start_circle and end_circle and start_circle != end_circle:
-        # Check if the line already exists
-        connection = (start_circle, end_circle)
-        if connection in connections or (end_circle, start_circle) in connections:
-            # Remove existing line
-            for line in lines:
-                if line.get_data() == ([start_circle.center[0], end_circle.center[0]],
-                                       [start_circle.center[1], end_circle.center[1]]):
-                    lines.remove(line)
-                    line.remove()
-                    break
-            connections.remove(connection)
+    # 1. If the circle isn't new then delete it
+    if last_press.center == circle.center:
+        if new_circle:
+            return
         else:
-            # Add a new line
-            new_line = Line2D([start_circle.center[0], end_circle.center[0]],
-                              [start_circle.center[1], end_circle.center[1]], color='red')
-            lines.append(new_line)
-            connections.append(connection)
-            ax.add_line(new_line)
-    
-    start_circle = None
-    end_circle = None
-    fig.canvas.draw()
+            circles.remove(circle)
+            circle.remove()
+            fig.canvas.draw()
+            return
+
+    # 2. Draw a new circle if there isn't one here already
+    if circle is None:
+        circle = draw_circle(event.xdata, event.ydata)
+
+
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"Circles: {circles}")
 
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
@@ -115,7 +128,27 @@ fig.canvas.mpl_connect('button_release_event', on_release)
 
 plt.show()
 
+print("Setup complete")
+
 # -
 
 
-# !ls ..
+
+
+
+
+
+
+
+
+
+new_circle = Circle(
+    (5, 5), 
+    circle_size, 
+    facecolor='none', 
+    edgecolor='black',
+    linewidth=1 
+)
+
+
+new_circle.center
