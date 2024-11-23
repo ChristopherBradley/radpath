@@ -109,7 +109,8 @@ def on_release(event):
         circle = draw_circle(event.xdata, event.ydata)
     
     # 2. If the circle isn't new then delete it
-    if not new_circle and last_press.center == circle.center:
+    connected = circle in [c[0] for c in connections] or circle in [c[1] for c in connections]
+    if not new_circle and last_press.center == circle.center and not connected:
         circles.remove(circle)
         circle.remove()
         fig.canvas.draw()
@@ -120,17 +121,14 @@ def on_release(event):
         connection = (last_press, circle)
     if (circle, last_press) in connections:
         connection = (circle, last_press)
-
-    with open("debug_log.txt", "a") as log_file:
-        log_file.write(f"connection {connection}\n")
-
+    
     # 3. Draw a new line if there isn't one here already
     if connection is None:
         new_line = Line2D([last_press.center[0], circle.center[0]],
                           [last_press.center[1], circle.center[1]], 
                           color='black')
         lines.append(new_line)
-        connections.append(connection)
+        connections.append((last_press, circle))
         ax.add_line(new_line)
         fig.canvas.draw()
         
@@ -145,6 +143,11 @@ def on_release(event):
                 break
         connections.remove(connection)
 
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"Circles {circles}\n")
+        log_file.write(f"Connections {lines}\n")
+        log_file.write(f"Lines {connections}\n")
+
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
 fig.canvas.mpl_connect('button_release_event', on_release)
@@ -158,9 +161,13 @@ print("Setup complete")
 
 
 
+connections[0][0]
 
+connections[0][0] in [c[0] for c[0] in connections]
 
+connection = connections[0][0]
 
+connection in [c[0] for c in connections] or connection in [c[1] for c in connections]
 
 new_line = Line2D([0, 1],
                           [2, 3], 
