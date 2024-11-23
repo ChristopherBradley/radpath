@@ -9,7 +9,6 @@ import matplotlib.image as mpimg
 from matplotlib.patches import Circle
 from matplotlib.lines import Line2D
 import numpy as np
-import sys
 
 # +
 # %matplotlib widget
@@ -44,7 +43,6 @@ else:
 figure_width, figure_height
 
 # +
-# Create the figure and axes
 print("Starting up")
 
 matplotlib.pyplot.close()
@@ -103,10 +101,15 @@ def on_release(event):
     """Handle mouse release events."""
     global last_press 
     circle = find_closest_circle(event.xdata, event.ydata)
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write("Mouse Release\n")
 
     # 1. Draw a new circle if there isn't one here already
     if circle is None:
         circle = draw_circle(event.xdata, event.ydata)
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Drawing a new circle\n")
+
     
     # 2. If the circle isn't new then delete it
     connected = circle in [c[0] for c in connections] or circle in [c[1] for c in connections]
@@ -114,6 +117,8 @@ def on_release(event):
         circles.remove(circle)
         circle.remove()
         fig.canvas.draw()
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Removing a circle\n")
         return
 
     connection = None
@@ -123,7 +128,7 @@ def on_release(event):
         connection = (circle, last_press)
     
     # 3. Draw a new line if there isn't one here already
-    if connection is None:
+    if connection is None :
         new_line = Line2D([last_press.center[0], circle.center[0]],
                           [last_press.center[1], circle.center[1]], 
                           color='black')
@@ -131,6 +136,8 @@ def on_release(event):
         connections.append((last_press, circle))
         ax.add_line(new_line)
         fig.canvas.draw()
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Drawing a new line\n")
         
     # #4. If the line isn't new then delete it    
     else:
@@ -142,15 +149,33 @@ def on_release(event):
                 line.remove()
                 break
         connections.remove(connection)
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Removing a line\n")
 
     with open("debug_log.txt", "a") as log_file:
         log_file.write(f"Circles {circles}\n")
         log_file.write(f"Connections {lines}\n")
         log_file.write(f"Lines {connections}\n")
 
+def on_key(event):
+    if event.key == 'enter':
+        calculate_route()
+
+def calculate_route():
+    if connections == []:
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Cannot calculate route for an empty network")
+        return
+
+    # edges = 
+    # double_edges = choose_double_edges(edges)
+    # path, colours = euler_path(edges, double_edges)
+
+
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
 fig.canvas.mpl_connect('button_release_event', on_release)
+cid = fig.canvas.mpl_connect('key_press_event', on_key)
 
 plt.show()
 
@@ -159,30 +184,14 @@ print("Setup complete")
 # -
 
 
+lines
 
+lines[0].get_data()
 
-connections[0][0]
+connections[0][0].center
 
-connections[0][0] in [c[0] for c[0] in connections]
+edges = [[connection[0].center, connection[1].center] for connection in connections]
 
-connection = connections[0][0]
-
-connection in [c[0] for c in connections] or connection in [c[1] for c in connections]
-
-new_line = Line2D([0, 1],
-                          [2, 3], 
-                          color='black')
-
-
-new_line.get_data()
-
-new_circle = Circle(
-    (5, 5), 
-    circle_size, 
-    facecolor='none', 
-    edgecolor='black',
-    linewidth=1 
-)
-
+edges
 
 
