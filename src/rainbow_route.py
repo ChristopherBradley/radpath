@@ -104,8 +104,11 @@ def on_release(event):
     global last_press 
     circle = find_closest_circle(event.xdata, event.ydata)
 
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"Release: {circle}")
+
     # 1. If the circle isn't new then delete it
-    if last_press.center == circle.center:
+    if circle is not None and last_press.center == circle.center:
         if new_circle:
             return
         else:
@@ -119,8 +122,6 @@ def on_release(event):
         circle = draw_circle(event.xdata, event.ydata)
 
 
-    with open("debug_log.txt", "a") as log_file:
-        log_file.write(f"Circles: {circles}")
 
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
