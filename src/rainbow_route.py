@@ -1,5 +1,5 @@
 # +
-# # !pip install jupyter jupytext networkx matplotlib ipympl
+# # !pip install jupyter jupytext networkx matplotlib ipympl scipy
 # -
 
 
@@ -9,6 +9,9 @@ import matplotlib.image as mpimg
 from matplotlib.patches import Circle
 from matplotlib.lines import Line2D
 import numpy as np
+
+from double_edges import choose_double_edges
+from euler_path import euler_path
 
 # +
 # %matplotlib widget
@@ -57,6 +60,7 @@ circle_size = 15
 circles = []
 lines = []
 connections = []
+route_lines = []
 
 # Interactive variables
 last_press = None
@@ -128,7 +132,7 @@ def on_release(event):
         connection = (circle, last_press)
     
     # 3. Draw a new line if there isn't one here already
-    if connection is None :
+    if connection is None and last_press.center != circle.center:
         new_line = Line2D([last_press.center[0], circle.center[0]],
                           [last_press.center[1], circle.center[1]], 
                           color='black')
@@ -162,16 +166,64 @@ def on_key(event):
         calculate_route()
 
 def calculate_route():
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write("Calculating route\n")
+
     if connections == []:
         with open("debug_log.txt", "a") as log_file:
-            log_file.write("Cannot calculate route for an empty network")
+            log_file.write("Cannot calculate route for an empty network\n")
         return
 
-    # edges = 
-    # double_edges = choose_double_edges(edges)
-    # path, colours = euler_path(edges, double_edges)
+    edges = [[connection[0].center, connection[1].center] for connection in connections]
+    double_edges = choose_double_edges(edges)
+    path, colours = euler_path(edges, double_edges)
+    
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"Colours {colours}\n")
+
+    if path is None:
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write("Disjoint Graph\n")
+        return
+
+    colour_map = plt.get_cmap('tab20').colors * 10
+    rainbow = colour_map[6:8] + colour_map[2:6] + colour_map[0:2] + colour_map[8:]
+    colour_ints = [[int(c*255) for c in colour] for colour in rainbow]
+    colour_hex = ["#" + ''.join('%02x'%i for i in colour) for colour in colour_ints]
 
 
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"About to draw edges\n")
+    # Draw each edge with it's given colours
+    used_edges = set()
+    for i, edge in enumerate(path):
+        
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write(f"Working on {i+1}/{len(path)}\n")
+        gradient = np.array(edge[1]) - np.array(edge[0])
+        unit_vector = gradient / np.linalg.norm(gradient)
+        rotation_matrix = [[0, 1], [-1, 0]]
+        if tuple(edge) in used_edges:
+            rotation_matrix = [[0, -1], [1, 0]]
+        new_vector = np.dot(rotation_matrix, unit_vector)
+        dist = 3
+        x_change = dist * new_vector[0]
+        y_change = dist * new_vector[1]
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write(f"Adding a line\n")
+        new_line = Line2D([edge[0][0] + x_change, edge[1][0] + x_change],
+                          [edge[0][1] + y_change, edge[1][1] + y_change], 
+                          color='red') # colour_hex[self.colours[i]])
+        with open("debug_log.txt", "a") as log_file:
+            log_file.write(f"Added a line {new_line}\n")
+        route_lines.append(new_line)
+        ax.add_line(new_line)
+        used_edges.add(edge)
+        
+    fig.canvas.draw()
+    with open("debug_log.txt", "a") as log_file:
+        log_file.write(f"Finished drawing {colour_hex}\n")
+    
 # Connect events
 fig.canvas.mpl_connect('button_press_event', on_click)
 fig.canvas.mpl_connect('button_release_event', on_release)
@@ -184,14 +236,20 @@ print("Setup complete")
 # -
 
 
-lines
-
-lines[0].get_data()
-
-connections[0][0].center
-
-edges = [[connection[0].center, connection[1].center] for connection in connections]
-
 edges
 
+tuple(edge)  in used_edges
 
+used_edges = set()
+edge = edges[0]
+gradient = np.array(edge[1]) - np.array(edge[0])
+unit_vector = gradient / np.linalg.norm(gradient)
+rotation_matrix = [[0, 1], [-1, 0]]
+if tuple(edge) in used_edges:
+    rotation_matrix = [[0, -1], [1, 0]]
+new_vector = np.dot(rotation_matrix, unit_vector)
+dist = 3
+x_change = dist * new_vector[0]
+y_change = dist * new_vector[1]
+
+y_change
