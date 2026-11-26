@@ -61,8 +61,14 @@
     .message.ok { background: var(--ok-bg); color: var(--ok-ink); font-weight: 600; }
     .message.error { background: var(--err-bg); color: var(--err-ink); }
     .help { margin: 0; padding: 6px 16px; color: var(--muted); font-size: 13px; }
+    .for-touch { display: none; }
+    @media (pointer: coarse) {
+      .for-touch { display: inline; }
+      .for-mouse { display: none; }
+    }
     .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
     canvas { position: absolute; top: 0; left: 0; touch-action: none; cursor: crosshair; }
+    canvas.panning { cursor: grabbing; }
     .empty {
       position: absolute;
       inset: 0;
@@ -74,6 +80,32 @@
       pointer-events: none;
     }
     .empty[hidden] { display: none; }
+    .zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .zoom button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    .zoom button:disabled { opacity: 0.6; color: var(--muted); }
+    .zoom .fit { font-size: 12px; font-weight: 600; }
+    @media (max-width: 600px) {
+      .toolbar { padding: 8px 10px; gap: 6px; }
+      .toolbar button { padding: 5px 9px; font-size: 13px; }
+      .brand { font-size: 15px; }
+      /* Own row, so the toolbar (and the map below it) doesn't jump when the message changes length */
+      .message { flex-basis: 100%; margin-left: 0; }
+      .help { padding: 5px 10px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -89,10 +121,18 @@
     <button id="resetBtn" title="Clear the map and the graph">Reset</button>
     <span id="message" class="message muted" role="status" aria-live="polite"></span>
   </header>
-  <p class="help">Click to add a node · Drag from one point to another to add an edge, or along an existing edge to remove it · Click a node with no edges to delete it</p>
+  <p class="help">
+    <span class="for-mouse">Click to add a node · Drag from one point to another to add an edge, or along an existing edge to remove it · Click a node with no edges to delete it · Scroll to zoom, right-drag to move around</span>
+    <span class="for-touch">Tap to add a node · Drag between points to add an edge, or along one to remove it · Tap a node with no edges to delete it · Pinch with two fingers to zoom and move around</span>
+  </p>
   <main id="stage" class="stage">
     <canvas id="canvas"></canvas>
     <div id="empty" class="empty">Upload a map to get started, or just start drawing.</div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      <button id="zoomOutBtn" title="Zoom out (−)" aria-label="Zoom out">−</button>
+      <button id="zoomFitBtn" class="fit" title="Show the whole map (0)" aria-label="Show the whole map">Fit</button>
+    </div>
   </main>
 
   <script src="route.js"></script>
@@ -101,11 +141,14 @@
     'use strict';
     const { generateRoute, ROUTE_COLOURS } = window.RadpathRoute;
 
-    // Sizes in screen pixels, matching src/main.py
+    // Sizes in screen pixels (so they stay the same at every zoom level), matching src/main.py
     const NODE_RADIUS = 5;    // CIRCLE_SIZE / 2
     const SNAP_DISTANCE = 10; // CIRCLE_SIZE
     const ROUTE_WIDTH = 5;    // DOUBLE_EDGE_WIDTH
     const ROUTE_OFFSET = 3;   // `dist` in calculate_route
+    const MIN_ZOOM = 1;       // 1 = the whole map fits in the window
+    const MAX_ZOOM = 40;
+    const ZOOM_STEP = 1.5;    // zoom buttons and keys
 
     const $ = (id) => document.getElementById(id);
     const canvas = $('canvas');
@@ -113,25 +156,39 @@
     const stage = $('stage');
 
     // Node coordinates are stored in map-image pixels (not screen pixels), so the graph stays on
-    // the map at any window size and a saved graph reopens in the right place.
+    // the map at any window size or zoom level, and a saved graph reopens in the right place.
     let nodes = [];        // [x, y]
     let edges = [];        // [nodeA, nodeB], referencing arrays in `nodes`
     let map = null;        // {img, url, blob, width, height}
     let mapName = 'map';
     let route = null;      // {path, colours, distance}
-    let press = null;      // the drag in progress: {node, isNew, cursor, pointerId}
+    let press = null;      // the click/drag in progress: {node, isNew, cursor, pointerId}
     let message = null;    // {text, kind}
-    let view = { width: 0, height: 0, dpr: 1, scale: 1 };
+
+    // View: screen = map pixel * view.fit * zoom + pan
+    let view = { width: 0, height: 0, dpr: 1, fit: 1 }; // fit: the scale that shows the whole map
+    let zoom = 1;
+    let pan = [0, 0];      // screen position (CSS pixels) of the map's top-left corner
 
     const round2 = (v) => Math.round(v * 100) / 100;
-    const toScreen = (n) => [n[0] * view.scale, n[1] * view.scale];
-    const toMap = (p) => [round2(p[0] / view.scale), round2(p[1] / view.scale)];
+    const clampZoom = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+    const transform = () => ({ s: view.fit * zoom, x: pan[0], y: pan[1] });
+    const toScreen = (n, t = transform()) => [n[0] * t.s + t.x, n[1] * t.s + t.y];
+    const toMap = (p) => {
+      const t = transform();
+      return [round2((p[0] - t.x) / t.s), round2((p[1] - t.y) / t.s)];
+    };
+    // Size of the drawing area in map pixels (the window itself when there's no map)
+    const contentSize = () => (map ? [map.width, map.height] : [view.width / view.fit, view.height / view.fit]);
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
     const fileSuffix = () => (route ? ` x${Math.round(route.distance)}` : '');
 
-    // ---------- Layout and drawing ----------
+    // ---------- Layout, zoom and drawing ----------
+
+    let stageOrigin = null; // where the drawing area was on the page at the last resize
 
     function resize() {
+      const rect = stage.getBoundingClientRect();
       const width = stage.clientWidth;
       const height = stage.clientHeight;
       const dpr = window.devicePixelRatio || 1;
@@ -139,62 +196,111 @@
       canvas.height = Math.max(1, Math.round(height * dpr));
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
+      const previousScale = view.fit * zoom;
       // Fit the whole map in the window without distorting it (rescale_background in main.py)
-      const scale = map ? Math.min(width / map.width, height / map.height) : 1;
-      view = { width, height, dpr, scale: scale > 0 ? scale : 1 };
+      const fit = map ? Math.min(width / map.width, height / map.height) : 1;
+      view = { width, height, dpr, fit: fit > 0 ? fit : 1 };
+      if (zoom > MIN_ZOOM) {
+        // While zoomed in, keep the map the same size and in the same place on screen when the drawing
+        // area changes (e.g. the toolbar wraps onto another line, or the window is resized)
+        zoom = clampZoom(previousScale / view.fit);
+        if (stageOrigin) pan = [pan[0] - (rect.left - stageOrigin[0]), pan[1] - (rect.top - stageOrigin[1])];
+      }
+      if (zoom === MIN_ZOOM) fitView();
+      else clampPan();
+      stageOrigin = [rect.left, rect.top];
+      updateUi();
+      draw();
+    }
+
+    // Show the whole map, centred
+    function fitView() {
+      zoom = MIN_ZOOM;
+      const [cw, ch] = contentSize();
+      pan = [(view.width - cw * view.fit) / 2, (view.height - ch * view.fit) / 2];
+    }
+
+    // Don't let the map be dragged out of view
+    function clampPan() {
+      const [cw, ch] = contentSize();
+      const s = view.fit * zoom;
+      const limit = (v, size, available) => {
+        const spare = available - size;
+        return Math.min(Math.max(v, Math.min(0, spare)), Math.max(0, spare));
+      };
+      pan = [limit(pan[0], cw * s, view.width), limit(pan[1], ch * s, view.height)];
+    }
+
+    // Zoom by `factor`, keeping the map point under `point` (screen pixels) where it is
+    function zoomAt(point, factor) {
+      const newZoom = clampZoom(zoom * factor);
+      if (newZoom === zoom) return;
+      const ratio = newZoom / zoom;
+      pan = [point[0] - (point[0] - pan[0]) * ratio, point[1] - (point[1] - pan[1]) * ratio];
+      zoom = newZoom;
+      if (zoom === MIN_ZOOM) fitView();
+      else clampPan();
+      updateUi();
       draw();
     }
 
     function draw() {
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       ctx.clearRect(0, 0, view.width, view.height);
-      if (map) ctx.drawImage(map.img, 0, 0, map.width * view.scale, map.height * view.scale);
-      if (route) drawRoute();
+      render(ctx, transform());
+    }
 
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#000';
-      ctx.beginPath();
+    // Draw the map, route, edges and nodes onto `c` using transform `t` ({s, x, y})
+    function render(c, t) {
+      c.imageSmoothingQuality = 'high';
+      if (map) c.drawImage(map.img, t.x, t.y, map.width * t.s, map.height * t.s);
+      if (route) renderRoute(c, t);
+
+      c.lineWidth = 1;
+      c.strokeStyle = '#000';
+      c.beginPath();
       for (const [a, b] of edges) {
-        const p = toScreen(a), q = toScreen(b);
-        ctx.moveTo(p[0], p[1]);
-        ctx.lineTo(q[0], q[1]);
+        const p = toScreen(a, t), q = toScreen(b, t);
+        c.moveTo(p[0], p[1]);
+        c.lineTo(q[0], q[1]);
       }
-      ctx.stroke();
+      c.stroke();
 
-      for (const n of nodes) {
-        const p = toScreen(n);
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], NODE_RADIUS, 0, 2 * Math.PI);
-        ctx.stroke();
+      const shown = press && press.isNew ? nodes.concat([press.node]) : nodes;
+      for (const n of shown) {
+        const p = toScreen(n, t);
+        c.beginPath();
+        c.arc(p[0], p[1], NODE_RADIUS, 0, 2 * Math.PI);
+        c.stroke();
       }
 
       if (press) {
-        const p = toScreen(press.node);
-        ctx.beginPath();
-        ctx.moveTo(p[0], p[1]);
-        ctx.lineTo(press.cursor[0], press.cursor[1]);
-        ctx.stroke();
+        const p = toScreen(press.node, t);
+        c.beginPath();
+        c.moveTo(p[0], p[1]);
+        c.lineTo(press.cursor[0], press.cursor[1]);
+        c.stroke();
       }
     }
 
     // Each route edge is drawn in its loop's colour, shifted sideways so the two passes over a
     // doubled edge sit side by side (same maths as calculate_route in main.py).
-    function drawRoute() {
+    function renderRoute(c, t) {
       const used = new Set();
-      ctx.lineWidth = ROUTE_WIDTH;
-      ctx.lineCap = 'butt';
+      c.lineWidth = ROUTE_WIDTH;
+      c.lineCap = 'butt';
       route.path.forEach(([a, b], i) => {
-        const p = toScreen(a), q = toScreen(b);
+        const p = toScreen(a, t), q = toScreen(b, t);
         const length = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
         const ux = (q[0] - p[0]) / length, uy = (q[1] - p[1]) / length;
         const key = a + '>' + b;
         const side = used.has(key) ? -1 : 1;
         const ox = side * ROUTE_OFFSET * uy, oy = -side * ROUTE_OFFSET * ux;
-        ctx.strokeStyle = ROUTE_COLOURS[route.colours[i]];
-        ctx.beginPath();
-        ctx.moveTo(p[0] + ox, p[1] + oy);
-        ctx.lineTo(q[0] + ox, q[1] + oy);
-        ctx.stroke();
+        c.strokeStyle = ROUTE_COLOURS[route.colours[i]];
+        c.beginPath();
+        c.moveTo(p[0] + ox, p[1] + oy);
+        c.lineTo(q[0] + ox, q[1] + oy);
+        c.stroke();
         used.add(key);
       });
     }
@@ -207,6 +313,9 @@
     function updateUi() {
       $('imageBtn').disabled = !route;
       $('empty').hidden = Boolean(map) || nodes.length > 0;
+      $('zoomInBtn').disabled = zoom >= MAX_ZOOM;
+      $('zoomOutBtn').disabled = zoom <= MIN_ZOOM;
+      $('zoomFitBtn').disabled = zoom <= MIN_ZOOM;
       const el = $('message');
       el.className = 'message ' + (message ? message.kind || '' : 'muted');
       el.textContent = message ? message.text : `${plural(nodes.length, 'node')} · ${plural(edges.length, 'edge')}`;
@@ -218,11 +327,16 @@
       draw();
     }
 
-    // ---------- Drawing nodes and edges (mouse_press / mouse_drag / mouse_release in main.py) ----------
+    // ---------- Pointer input: drawing, panning and pinch-zooming ----------
+
+    const pointers = new Map(); // pointers currently pressed on the canvas: id -> [x, y]
+    let pinch = null;           // two-finger zoom/pan in progress
+    let panDrag = null;         // right- or middle-button drag in progress
 
     function findNode(point) {
+      const t = transform();
       return nodes.find((n) => {
-        const p = toScreen(n);
+        const p = toScreen(n, t);
         return Math.hypot(p[0] - point[0], p[1] - point[1]) < SNAP_DISTANCE;
       });
     }
@@ -233,53 +347,144 @@
     }
 
     canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || press) return;
-      canvas.setPointerCapture(event.pointerId);
-      // Editing the graph clears the old route
-      route = null;
-      message = null;
       const point = pointerPosition(event);
+      try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* not capturable */ }
+      pointers.set(event.pointerId, point);
+
+      if (event.pointerType === 'touch' && pointers.size > 1) {
+        // A second finger turns the gesture into a pinch; drop the half-drawn node or edge
+        if (!pinch && pointers.size === 2) {
+          press = null;
+          startPinch();
+          draw();
+        }
+        return;
+      }
+      if (pinch) return;
+      if (event.button === 1 || event.button === 2) {
+        panDrag = { pointerId: event.pointerId, last: point };
+        canvas.classList.add('panning');
+        return;
+      }
+      if (event.button !== 0 || press) return;
       let node = findNode(point);
       const isNew = !node;
-      if (isNew) {
-        node = toMap(point);
-        nodes.push(node);
-      }
+      if (isNew) node = toMap(point); // only added to the graph when the press ends
       press = { node, isNew, cursor: point, pointerId: event.pointerId };
-      updateUi();
       draw();
     });
 
     canvas.addEventListener('pointermove', (event) => {
-      if (!press || event.pointerId !== press.pointerId) return;
-      press.cursor = pointerPosition(event);
+      if (!pointers.has(event.pointerId)) return;
+      const point = pointerPosition(event);
+      pointers.set(event.pointerId, point);
+      if (pinch) {
+        if (pinch.ids.includes(event.pointerId)) updatePinch();
+      } else if (panDrag && event.pointerId === panDrag.pointerId) {
+        pan = [pan[0] + point[0] - panDrag.last[0], pan[1] + point[1] - panDrag.last[1]];
+        panDrag.last = point;
+        clampPan();
+        draw();
+      } else if (press && event.pointerId === press.pointerId) {
+        press.cursor = point;
+        draw();
+      }
+    });
+
+    function endPointer(event, cancelled) {
+      if (!pointers.has(event.pointerId)) return;
+      const point = pointerPosition(event);
+      pointers.delete(event.pointerId);
+      if (pinch) {
+        if (pinch.ids.includes(event.pointerId)) pinch = null;
+      } else if (panDrag && event.pointerId === panDrag.pointerId) {
+        panDrag = null;
+        canvas.classList.remove('panning');
+      } else if (press && event.pointerId === press.pointerId) {
+        // Editing the graph clears the old route; zooming, panning or a click that changes nothing doesn't
+        if (!cancelled && release(point)) {
+          route = null;
+          message = null;
+        }
+        press = null;
+        graphChanged();
+      }
+    }
+    canvas.addEventListener('pointerup', (event) => endPointer(event, false));
+    canvas.addEventListener('pointercancel', (event) => endPointer(event, true));
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    function startPinch() {
+      const [[idA, a], [idB, b]] = [...pointers.entries()];
+      pinch = {
+        ids: [idA, idB],
+        distance: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])),
+        centre: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+        zoom,
+        pan: pan.slice(),
+      };
+    }
+
+    // Zoom with the change in finger spread, and keep the map point that was between the fingers
+    // at the start between them now (so moving both fingers also pans)
+    function updatePinch() {
+      const a = pointers.get(pinch.ids[0]), b = pointers.get(pinch.ids[1]);
+      const centre = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const newZoom = clampZoom(pinch.zoom * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.distance);
+      const ratio = newZoom / pinch.zoom;
+      pan = [
+        centre[0] - (pinch.centre[0] - pinch.pan[0]) * ratio,
+        centre[1] - (pinch.centre[1] - pinch.pan[1]) * ratio,
+      ];
+      zoom = newZoom;
+      clampPan();
+      updateUi();
       draw();
-    });
+    }
 
-    canvas.addEventListener('pointerup', (event) => {
-      if (!press || event.pointerId !== press.pointerId) return;
-      release(pointerPosition(event));
-      press = null;
-      graphChanged();
-    });
+    // Mouse wheel zooms around the cursor. Trackpad pinches arrive as ctrl+wheel with small deltas.
+    canvas.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      let dy = event.deltaY;
+      if (event.deltaMode === 1) dy *= 33;               // lines
+      else if (event.deltaMode === 2) dy *= view.height;  // pages
+      zoomAt(pointerPosition(event), Math.exp(-dy * (event.ctrlKey ? 0.01 : 0.002)));
+    }, { passive: false });
 
-    canvas.addEventListener('pointercancel', () => {
-      press = null;
-      graphChanged();
+    const stageCentre = () => [view.width / 2, view.height / 2];
+    const showWholeMap = () => { fitView(); updateUi(); draw(); };
+    $('zoomInBtn').addEventListener('click', () => zoomAt(stageCentre(), ZOOM_STEP));
+    $('zoomOutBtn').addEventListener('click', () => zoomAt(stageCentre(), 1 / ZOOM_STEP));
+    $('zoomFitBtn').addEventListener('click', showWholeMap);
+    window.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return; // leave browser zoom alone
+      if (event.key === '+' || event.key === '=') zoomAt(stageCentre(), ZOOM_STEP);
+      else if (event.key === '-' || event.key === '_') zoomAt(stageCentre(), 1 / ZOOM_STEP);
+      else if (event.key === '0') showWholeMap();
     });
+    // Stop Safari zooming the whole page on a pinch
+    for (const type of ['gesturestart', 'gesturechange']) {
+      document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+    }
 
-    // 1. Released on the node we pressed: ignore it if it was just created, otherwise delete it
+    // Finish a click/drag (mouse_release in main.py). Returns true if the graph changed.
+    // 1. Released on the node we pressed: keep it if it was just created, otherwise delete it
     //    (only if no edges are attached).
     // 2. Released somewhere new: create a node there; on an existing node: snap to it.
     // 3. Toggle the edge between the two nodes.
     function release(point) {
       const node1 = press.node;
+      let changed = false;
+      if (press.isNew) {
+        nodes.push(node1);
+        changed = true;
+      }
       let node2 = findNode(point);
       if (node2 === node1) {
-        if (press.isNew) return;
-        if (edges.some(([a, b]) => a === node1 || b === node1)) return;
+        if (press.isNew) return changed;
+        if (edges.some(([a, b]) => a === node1 || b === node1)) return changed;
         nodes.splice(nodes.indexOf(node1), 1);
-        return;
+        return true;
       }
       if (!node2) {
         node2 = toMap(point);
@@ -288,6 +493,7 @@
       const index = edges.findIndex(([a, b]) => (a === node1 && b === node2) || (a === node2 && b === node1));
       if (index >= 0) edges.splice(index, 1);
       else edges.push([node1, node2]);
+      return true;
     }
 
     // Replace the graph. Nodes are matched by coordinates, so edges share node objects.
@@ -336,6 +542,7 @@
       map = { img, url, blob, width: img.naturalWidth, height: img.naturalHeight };
       mapName = name || 'map';
       route = null;
+      zoom = MIN_ZOOM;
       storage.set('map', { blob, name: mapName });
       resize();
       updateUi();
@@ -370,7 +577,7 @@
           setMessage(result.error, 'error');
         } else {
           // Distance in units of the map's width, as in total_length() in main.py
-          const mapWidth = map ? map.width : view.width;
+          const mapWidth = contentSize()[0];
           const distance = Math.round((result.length / mapWidth) * 10) / 10;
           route = { path: result.path, colours: result.colours, distance };
           setMessage(`distance = map width x ${distance}`, 'ok');
@@ -457,19 +664,22 @@
       setGraph(Array.isArray(data.nodes) ? data.nodes : [], data.edges);
     }
 
+    // The route image always shows the whole map, whatever the current zoom
     $('imageBtn').addEventListener('click', () => {
       if (!route) return;
-      press = null;
-      draw();
-      const width = Math.round((map ? map.width * view.scale : view.width) * view.dpr);
-      const height = Math.round((map ? map.height * view.scale : view.height) * view.dpr);
+      const [cw, ch] = contentSize();
+      const s = view.fit;
       const out = document.createElement('canvas');
-      out.width = width;
-      out.height = height;
+      out.width = Math.round(cw * s * view.dpr);
+      out.height = Math.round(ch * s * view.dpr);
       const o = out.getContext('2d');
+      o.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       o.fillStyle = '#fff';
-      o.fillRect(0, 0, width, height);
-      o.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+      o.fillRect(0, 0, cw * s, ch * s);
+      const saved = press;
+      press = null;
+      render(o, { s, x: 0, y: 0 });
+      press = saved;
       out.toBlob((blob) => download(blob, `${mapName} route${fileSuffix()}.png`), 'image/png');
     });
 
@@ -478,6 +688,7 @@
       if (map) URL.revokeObjectURL(map.url);
       map = null;
       mapName = 'map';
+      zoom = MIN_ZOOM;
       storage.clear();
       setGraph([], []);
       resize();

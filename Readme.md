@@ -5,7 +5,7 @@ This app aims to generate a nice route through every path on a map.
 Use it in your browser, no install needed: https://christopherbradley.github.io/radpath/
 
 1. Click "Upload map" and choose an image of a map
-2. Click to add nodes, and drag between points to add edges (drag along an edge again to remove it; click a node with no edges to delete it)
+2. Click to add nodes, and drag between points to add edges (drag along an edge again to remove it; click a node with no edges to delete it). Zoom in for accuracy with the scroll wheel, a two-finger pinch on a phone, or the + / − / Fit buttons; right-drag (or drag with two fingers on a phone) to move around
 3. Click "Generate route" to see the rainbow route and its length
 4. Click "Save graph + map" to download one file you can reopen later with "Open saved graph", and "Download route image" for a picture of the route
 

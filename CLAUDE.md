@@ -44,7 +44,11 @@ The pipeline runs in three steps. In Python they are `double_edges.py`, `euler_p
 
 - In both versions, a node is an `[x, y]` coordinate and node identity is exact coordinate equality. An edge is `[node, node]`. In Python, nodes must be tuples for hashing; `preload_edges` converts the lists that JSON produces.
 - **Python** stores coordinates in screen pixels of the map as rescaled to the screen, so its `edges.json` only lines up at the same screen resolution. Its working state lives in `data/map.png` and `data/edges.json`, which the upload buttons overwrite. `data/` is gitignored, but `data/map.png` is tracked as a blank placeholder, so don't commit a user's real map over it.
-- **Web** stores coordinates in **map-image pixels**, so the graph is independent of window size. The canvas maps image pixels to the screen via `view.scale`.
+- **Web** stores coordinates in **map-image pixels**, so the graph is independent of window size and zoom.
+  - The view transform is `screen = mapPixel * view.fit * zoom + pan`. `view.fit` shows the whole map. `zoom` runs from 1 (fit, map centred) to 40. `pan` is the map's top-left corner in screen pixels.
+  - `toScreen`/`toMap` convert between the two. Node radius, snap distance and route width/offset are constant in **screen** pixels, so zooming in gives finer placement.
+  - While zoomed, `resize()` keeps the map's on-screen size and position fixed when the drawing area changes size or moves (for example when the toolbar wraps).
+  - The route image export renders at fit scale, so it ignores the current zoom.
   - **Save graph + map** writes a single JSON file: `{app: 'radpath', version: 1, mapName, mapWidth, mapHeight, map: <data URL>, nodes, edges}`.
   - **Open saved graph** accepts that file, or a bare-array Python `edges.json`. A Python file is converted using `screen.width`/`screen.height`, which is a best-effort guess at the Tk canvas scale.
   - State is autosaved to IndexedDB.
@@ -57,7 +61,12 @@ Press and release on the canvas works like this:
 - **Delete a node:** pressing and releasing on the same *existing* node deletes it, but only if no edge is attached to it.
 - **Toggle an edge:** releasing on a different node toggles the edge between the two nodes. A release on empty space creates a new node first.
 - **Snapping:** "on a node" means within 10 screen pixels.
-- **Editing clears the route:** any edit after a route has been generated clears the route drawing.
+- **Editing clears the route:** in Python, any press clears the route drawing. In the web app, the route only clears when a release actually changes the graph, so zooming, panning and no-op clicks keep it.
+
+Web-only navigation:
+- **Zooming:** the mouse wheel and trackpad pinch (ctrl+wheel) zoom around the cursor. The + / − / Fit buttons and the + / − / 0 keys also zoom.
+- **Panning:** right- or middle-drag pans.
+- **Touch:** one finger draws. A second finger turns the gesture into a pinch that zooms and pans, and the half-drawn press is discarded. That is why a new node is only added to `nodes` on release (`release()` commits `press.node`).
 
 ## Other files
 
