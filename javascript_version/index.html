@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Draw the paths on a map and Radpath plans a route that runs every one of them.">
+  <title>Radpath</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f4f4f2;
+      --panel: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6b6b70;
+      --line: #d6d6db;
+      --hover: #efeff2;
+      --ok-bg: #d9ffe0;
+      --ok-ink: #145a26;
+      --err-bg: #fcdddc;
+      --err-ink: #8a1c17;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-size: 16px; font-weight: 700; margin-right: 6px; }
+    button {
+      font: inherit;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--hover); }
+    button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    button.primary:hover:not(:disabled) { background: #3a3a3e; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .message {
+      margin-left: auto;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .message.muted { color: var(--muted); }
+    .message.ok { background: var(--ok-bg); color: var(--ok-ink); font-weight: 600; }
+    .message.error { background: var(--err-bg); color: var(--err-ink); }
+    .help { margin: 0; padding: 6px 16px; color: var(--muted); font-size: 13px; }
+    .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    canvas { position: absolute; top: 0; left: 0; touch-action: none; cursor: crosshair; }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      color: var(--muted);
+      text-align: center;
+      pointer-events: none;
+    }
+    .empty[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <span class="brand">Radpath</span>
+    <button id="uploadMapBtn" title="Choose an image of a map to draw on">Upload map</button>
+    <input type="file" id="mapInput" accept="image/*" hidden>
+    <button id="openBtn" title="Open a graph saved with 'Save graph + map' (or an edges.json from the Python app)">Open saved graph</button>
+    <input type="file" id="graphInput" accept=".json,application/json" hidden>
+    <button id="routeBtn" class="primary">Generate route</button>
+    <button id="saveBtn" title="Download one .json file containing the map and the graph, to open again later">Save graph + map</button>
+    <button id="imageBtn" title="Download a PNG of the map with the route drawn on it" disabled>Download route image</button>
+    <button id="resetBtn" title="Clear the map and the graph">Reset</button>
+    <span id="message" class="message muted" role="status" aria-live="polite"></span>
+  </header>
+  <p class="help">Click to add a node · Drag from one point to another to add an edge, or along an existing edge to remove it · Click a node with no edges to delete it</p>
+  <main id="stage" class="stage">
+    <canvas id="canvas"></canvas>
+    <div id="empty" class="empty">Upload a map to get started, or just start drawing.</div>
+  </main>
+
+  <script src="route.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const { generateRoute, ROUTE_COLOURS } = window.RadpathRoute;
+
+    // Sizes in screen pixels, matching src/main.py
+    const NODE_RADIUS = 5;    // CIRCLE_SIZE / 2
+    const SNAP_DISTANCE = 10; // CIRCLE_SIZE
+    const ROUTE_WIDTH = 5;    // DOUBLE_EDGE_WIDTH
+    const ROUTE_OFFSET = 3;   // `dist` in calculate_route
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('canvas');
+    const ctx = canvas.getContext('2d');
+    const stage = $('stage');
+
+    // Node coordinates are stored in map-image pixels (not screen pixels), so the graph stays on
+    // the map at any window size and a saved graph reopens in the right place.
+    let nodes = [];        // [x, y]
+    let edges = [];        // [nodeA, nodeB], referencing arrays in `nodes`
+    let map = null;        // {img, url, blob, width, height}
+    let mapName = 'map';
+    let route = null;      // {path, colours, distance}
+    let press = null;      // the drag in progress: {node, isNew, cursor, pointerId}
+    let message = null;    // {text, kind}
+    let view = { width: 0, height: 0, dpr: 1, scale: 1 };
+
+    const round2 = (v) => Math.round(v * 100) / 100;
+    const toScreen = (n) => [n[0] * view.scale, n[1] * view.scale];
+    const toMap = (p) => [round2(p[0] / view.scale), round2(p[1] / view.scale)];
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const fileSuffix = () => (route ? ` x${Math.round(route.distance)}` : '');
+
+    // ---------- Layout and drawing ----------
+
+    function resize() {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      // Fit the whole map in the window without distorting it (rescale_background in main.py)
+      const scale = map ? Math.min(width / map.width, height / map.height) : 1;
+      view = { width, height, dpr, scale: scale > 0 ? scale : 1 };
+      draw();
+    }
+
+    function draw() {
+      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      ctx.clearRect(0, 0, view.width, view.height);
+      if (map) ctx.drawImage(map.img, 0, 0, map.width * view.scale, map.height * view.scale);
+      if (route) drawRoute();
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#000';
+      ctx.beginPath();
+      for (const [a, b] of edges) {
+        const p = toScreen(a), q = toScreen(b);
+        ctx.moveTo(p[0], p[1]);
+        ctx.lineTo(q[0], q[1]);
+      }
+      ctx.stroke();
+
+      for (const n of nodes) {
+        const p = toScreen(n);
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], NODE_RADIUS, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+
+      if (press) {
+        const p = toScreen(press.node);
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]);
+        ctx.lineTo(press.cursor[0], press.cursor[1]);
+        ctx.stroke();
+      }
+    }
+
+    // Each route edge is drawn in its loop's colour, shifted sideways so the two passes over a
+    // doubled edge sit side by side (same maths as calculate_route in main.py).
+    function drawRoute() {
+      const used = new Set();
+      ctx.lineWidth = ROUTE_WIDTH;
+      ctx.lineCap = 'butt';
+      route.path.forEach(([a, b], i) => {
+        const p = toScreen(a), q = toScreen(b);
+        const length = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+        const ux = (q[0] - p[0]) / length, uy = (q[1] - p[1]) / length;
+        const key = a + '>' + b;
+        const side = used.has(key) ? -1 : 1;
+        const ox = side * ROUTE_OFFSET * uy, oy = -side * ROUTE_OFFSET * ux;
+        ctx.strokeStyle = ROUTE_COLOURS[route.colours[i]];
+        ctx.beginPath();
+        ctx.moveTo(p[0] + ox, p[1] + oy);
+        ctx.lineTo(q[0] + ox, q[1] + oy);
+        ctx.stroke();
+        used.add(key);
+      });
+    }
+
+    function setMessage(text, kind) {
+      message = text ? { text, kind } : null;
+      updateUi();
+    }
+
+    function updateUi() {
+      $('imageBtn').disabled = !route;
+      $('empty').hidden = Boolean(map) || nodes.length > 0;
+      const el = $('message');
+      el.className = 'message ' + (message ? message.kind || '' : 'muted');
+      el.textContent = message ? message.text : `${plural(nodes.length, 'node')} · ${plural(edges.length, 'edge')}`;
+    }
+
+    function graphChanged() {
+      storage.set('graph', { nodes, edges });
+      updateUi();
+      draw();
+    }
+
+    // ---------- Drawing nodes and edges (mouse_press / mouse_drag / mouse_release in main.py) ----------
+
+    function findNode(point) {
+      return nodes.find((n) => {
+        const p = toScreen(n);
+        return Math.hypot(p[0] - point[0], p[1] - point[1]) < SNAP_DISTANCE;
+      });
+    }
+
+    function pointerPosition(event) {
+      const rect = canvas.getBoundingClientRect();
+      return [event.clientX - rect.left, event.clientY - rect.top];
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || press) return;
+      canvas.setPointerCapture(event.pointerId);
+      // Editing the graph clears the old route
+      route = null;
+      message = null;
+      const point = pointerPosition(event);
+      let node = findNode(point);
+      const isNew = !node;
+      if (isNew) {
+        node = toMap(point);
+        nodes.push(node);
+      }
+      press = { node, isNew, cursor: point, pointerId: event.pointerId };
+      updateUi();
+      draw();
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (!press || event.pointerId !== press.pointerId) return;
+      press.cursor = pointerPosition(event);
+      draw();
+    });
+
+    canvas.addEventListener('pointerup', (event) => {
+      if (!press || event.pointerId !== press.pointerId) return;
+      release(pointerPosition(event));
+      press = null;
+      graphChanged();
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      press = null;
+      graphChanged();
+    });
+
+    // 1. Released on the node we pressed: ignore it if it was just created, otherwise delete it
+    //    (only if no edges are attached).
+    // 2. Released somewhere new: create a node there; on an existing node: snap to it.
+    // 3. Toggle the edge between the two nodes.
+    function release(point) {
+      const node1 = press.node;
+      let node2 = findNode(point);
+      if (node2 === node1) {
+        if (press.isNew) return;
+        if (edges.some(([a, b]) => a === node1 || b === node1)) return;
+        nodes.splice(nodes.indexOf(node1), 1);
+        return;
+      }
+      if (!node2) {
+        node2 = toMap(point);
+        nodes.push(node2);
+      }
+      const index = edges.findIndex(([a, b]) => (a === node1 && b === node2) || (a === node2 && b === node1));
+      if (index >= 0) edges.splice(index, 1);
+      else edges.push([node1, node2]);
+    }
+
+    // Replace the graph. Nodes are matched by coordinates, so edges share node objects.
+    function setGraph(nodeList, edgeList) {
+      const byKey = new Map();
+      const intern = (p) => {
+        const n = [Number(p[0]), Number(p[1])];
+        if (!Number.isFinite(n[0]) || !Number.isFinite(n[1])) throw new Error('invalid coordinates');
+        const key = String(n);
+        if (!byKey.has(key)) byKey.set(key, n);
+        return byKey.get(key);
+      };
+      for (const n of nodeList) intern(n);
+      const newEdges = [];
+      const seen = new Set();
+      for (const [a, b] of edgeList) {
+        const na = intern(a), nb = intern(b);
+        const key = [String(na), String(nb)].sort().join('|');
+        if (na === nb || seen.has(key)) continue;
+        seen.add(key);
+        newEdges.push([na, nb]);
+      }
+      nodes = [...byKey.values()];
+      edges = newEdges;
+      route = null;
+      press = null;
+      message = null;
+      graphChanged();
+    }
+
+    // ---------- Map ----------
+
+    function loadImage(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve({ img, url });
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('could not read the image')); };
+        img.src = url;
+      });
+    }
+
+    async function setMap(blob, name) {
+      const { img, url } = await loadImage(blob);
+      if (map) URL.revokeObjectURL(map.url);
+      map = { img, url, blob, width: img.naturalWidth, height: img.naturalHeight };
+      mapName = name || 'map';
+      route = null;
+      storage.set('map', { blob, name: mapName });
+      resize();
+      updateUi();
+    }
+
+    $('uploadMapBtn').addEventListener('click', () => $('mapInput').click());
+    $('mapInput').addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (nodes.length && !confirm('Uploading a new map clears the current graph. Continue?')) return;
+      try {
+        await setMap(file, file.name.replace(/\.[^.]+$/, ''));
+        setGraph([], []);
+      } catch (err) {
+        setMessage(`Couldn't open ${file.name}: ${err.message}`, 'error');
+      }
+    });
+
+    // ---------- Route ----------
+
+    $('routeBtn').addEventListener('click', () => {
+      press = null;
+      setMessage('Generating route…', 'muted');
+      $('routeBtn').disabled = true;
+      // Let the message paint before the (synchronous) calculation
+      setTimeout(() => {
+        const result = generateRoute(edges);
+        $('routeBtn').disabled = false;
+        if (result.error) {
+          route = null;
+          setMessage(result.error, 'error');
+        } else {
+          // Distance in units of the map's width, as in total_length() in main.py
+          const mapWidth = map ? map.width : view.width;
+          const distance = Math.round((result.length / mapWidth) * 10) / 10;
+          route = { path: result.path, colours: result.colours, distance };
+          setMessage(`distance = map width x ${distance}`, 'ok');
+        }
+        draw();
+      }, 20);
+    });
+
+    // ---------- Saving and opening ----------
+
+    function download(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function dataURLToBlob(dataURL) {
+      const [head, body] = dataURL.split(',');
+      const type = (head.match(/^data:([^;,]+)/) || [])[1] || 'image/png';
+      const bytes = atob(body);
+      const array = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+      return new Blob([array], { type });
+    }
+
+    // One file with everything needed to carry on later: the map image and the graph
+    $('saveBtn').addEventListener('click', async () => {
+      try {
+        const data = {
+          app: 'radpath',
+          version: 1,
+          mapName,
+          mapWidth: map ? map.width : null,
+          mapHeight: map ? map.height : null,
+          map: map ? await blobToDataURL(map.blob) : null,
+          nodes,
+          edges,
+        };
+        download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `${mapName} edges${fileSuffix()}.json`);
+      } catch (err) {
+        setMessage(`Couldn't save: ${err.message}`, 'error');
+      }
+    });
+
+    $('openBtn').addEventListener('click', () => $('graphInput').click());
+    $('graphInput').addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (edges.length && !confirm('Opening a saved graph replaces the current one. Continue?')) return;
+      try {
+        await openGraph(JSON.parse(await file.text()));
+      } catch (err) {
+        setMessage(`Couldn't open ${file.name}: ${err.message}`, 'error');
+      }
+    });
+
+    async function openGraph(data) {
+      if (Array.isArray(data)) {
+        // An edges.json from the Python app. Its coordinates are screen pixels of the map scaled to
+        // fill the screen, so convert them back to map pixels using this screen's size (best effort).
+        const s = map ? Math.min(screen.width / map.width, screen.height / map.height) : 1;
+        setGraph([], data.map(([a, b]) => [[a[0] / s, a[1] / s], [b[0] / s, b[1] / s]].map((p) => p.map(round2))));
+        setMessage(`Opened ${plural(edges.length, 'edge')} from the Python app`, 'muted');
+        return;
+      }
+      if (!data || !Array.isArray(data.edges)) throw new Error("it isn't a Radpath graph file");
+      if (data.map) await setMap(dataURLToBlob(data.map), data.mapName);
+      else if (data.mapName && !map) mapName = data.mapName;
+      setGraph(Array.isArray(data.nodes) ? data.nodes : [], data.edges);
+    }
+
+    $('imageBtn').addEventListener('click', () => {
+      if (!route) return;
+      press = null;
+      draw();
+      const width = Math.round((map ? map.width * view.scale : view.width) * view.dpr);
+      const height = Math.round((map ? map.height * view.scale : view.height) * view.dpr);
+      const out = document.createElement('canvas');
+      out.width = width;
+      out.height = height;
+      const o = out.getContext('2d');
+      o.fillStyle = '#fff';
+      o.fillRect(0, 0, width, height);
+      o.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+      out.toBlob((blob) => download(blob, `${mapName} route${fileSuffix()}.png`), 'image/png');
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      if ((map || nodes.length) && !confirm('Clear the map and the graph?')) return;
+      if (map) URL.revokeObjectURL(map.url);
+      map = null;
+      mapName = 'map';
+      storage.clear();
+      setGraph([], []);
+      resize();
+    });
+
+    // ---------- Remember the map and graph between visits (like data/ in the Python app) ----------
+
+    const storage = (() => {
+      let dbPromise = null;
+      const open = () => {
+        if (!dbPromise) {
+          dbPromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open('radpath', 1);
+            request.onupgradeneeded = () => request.result.createObjectStore('state');
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+        }
+        return dbPromise;
+      };
+      const run = async (mode, fn) => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('state', mode);
+          const request = fn(tx.objectStore('state'));
+          tx.oncomplete = () => resolve(request.result);
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+      };
+      return {
+        get: (key) => run('readonly', (s) => s.get(key)).catch(() => undefined),
+        set: (key, value) => run('readwrite', (s) => s.put(value, key)).catch(() => {}),
+        clear: () => run('readwrite', (s) => s.clear()).catch(() => {}),
+      };
+    })();
+
+    async function restore() {
+      const savedMap = await storage.get('map');
+      if (savedMap && savedMap.blob) {
+        try { await setMap(savedMap.blob, savedMap.name); } catch (err) { /* ignore a bad saved map */ }
+      }
+      const saved = await storage.get('graph');
+      if (saved && Array.isArray(saved.edges) && !nodes.length) {
+        try { setGraph(Array.isArray(saved.nodes) ? saved.nodes : [], saved.edges); } catch (err) { /* ignore */ }
+      }
+    }
+
+    new ResizeObserver(resize).observe(stage);
+    window.addEventListener('resize', resize);
+    resize();
+    updateUi();
+    restore();
+  })();
+  </script>
+</body>
+</html>

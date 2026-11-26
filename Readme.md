@@ -1,7 +1,19 @@
 # RadPath
 This app aims to generate a nice route through every path on a map.
 
-## Setup
+## Web version
+Use it in your browser, no install needed: https://christopherbradley.github.io/radpath/
+
+1. Click "Upload map" and choose an image of a map
+2. Click to add nodes, and drag between points to add edges (drag along an edge again to remove it; click a node with no edges to delete it)
+3. Click "Generate route" to see the rainbow route and its length
+4. Click "Save graph + map" to download one file you can reopen later with "Open saved graph", and "Download route image" for a picture of the route
+
+Your map and graph are also remembered in the browser between visits. The web app lives in `javascript_version/` and is deployed automatically on every push to `main`.
+
+## Desktop (Python) version
+
+### Setup
 Download miniconda: https://docs.conda.io/projects/miniconda/en/latest/  
 Download homebrew: https://brew.sh/  
 Clone the repo: `git clone https://github.com/ChristopherBradley/radpath.git`  
@@ -11,7 +23,7 @@ Activate environment:  `conda activate radpath`
 Install pip dependencies: `pip3 install numpy scipy pillow networkx matplotlib`   
 Install brew dependences: `brew install ghostscript python-tk`  
 
-## Usage
+### Usage
  
 * Step 1: Start the program `python3 src/main.py`
 

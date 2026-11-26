@@ -35,7 +35,9 @@ def evenify_graph(g):
     # Choose the edges that maximise the overall weight. (without using any node twice)
     # Note: This is a brute force approach, might need to look into a less accurate but more efficient method later
     g_odd_complete = create_complete_graph(distances)
-    odd_matching = nx.algorithms.max_weight_matching(g_odd_complete)
+    # maxcardinality=True forces every odd node to be matched. Without it the furthest-apart pair has weight 0
+    # and can be left unmatched, leaving two odd nodes and a broken (non-contiguous) route.
+    odd_matching = nx.algorithms.max_weight_matching(g_odd_complete, maxcardinality=True)
 
     # Add these new edges to the graph
     g_aug = add_augmenting_path_to_graph(g, odd_matching)
