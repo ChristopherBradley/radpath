@@ -141,9 +141,12 @@
     'use strict';
     const { generateRoute, ROUTE_COLOURS } = window.RadpathRoute;
 
-    // Sizes in screen pixels (so they stay the same at every zoom level), matching src/main.py
+    // Sizes in screen pixels, matching src/main.py.
+    // Nodes are part of the map: these two are their size when the whole map is showing, and they
+    // grow with the zoom so nodes are easier to see and tap when zoomed in.
     const NODE_RADIUS = 5;    // CIRCLE_SIZE / 2
-    const SNAP_DISTANCE = 10; // CIRCLE_SIZE
+    const SNAP_DISTANCE = 10; // CIRCLE_SIZE: how close a click must be to count as on a node
+    // Lines stay the same thickness at every zoom level
     const ROUTE_WIDTH = 5;    // DOUBLE_EDGE_WIDTH
     const ROUTE_OFFSET = 3;   // `dist` in calculate_route
     const MIN_ZOOM = 1;       // 1 = the whole map fits in the window
@@ -267,10 +270,11 @@
       c.stroke();
 
       const shown = press && press.isNew ? nodes.concat([press.node]) : nodes;
+      const radius = NODE_RADIUS * (t.s / view.fit); // scales with zoom
       for (const n of shown) {
         const p = toScreen(n, t);
         c.beginPath();
-        c.arc(p[0], p[1], NODE_RADIUS, 0, 2 * Math.PI);
+        c.arc(p[0], p[1], radius, 0, 2 * Math.PI);
         c.stroke();
       }
 
@@ -335,9 +339,10 @@
 
     function findNode(point) {
       const t = transform();
+      const snap = SNAP_DISTANCE * zoom; // grows with the circles as you zoom in
       return nodes.find((n) => {
         const p = toScreen(n, t);
-        return Math.hypot(p[0] - point[0], p[1] - point[1]) < SNAP_DISTANCE;
+        return Math.hypot(p[0] - point[0], p[1] - point[1]) < snap;
       });
     }
 
