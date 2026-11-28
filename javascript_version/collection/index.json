@@ -1,0 +1,1823 @@
+{
+ "credit": "Most basemaps © OpenStreetMap contributors (openstreetmap.org/copyright), captured with GPSVisualizer. Civic, Campbell and Parkes use Google Maps; Black Mountain, Red Hill Nature Reserve, Mt Ainslie and Aranda Bushland use satellite imagery with a Strava heatmap; Arboretum, Stromlo, Botanic Gardens and ANU use their own site maps; Bruce Ridge uses a photo of the park's trail sign.",
+ "doneAsOf": "November 2026",
+ "regions": [
+  "Nature Reserves",
+  "Inner North",
+  "Inner South",
+  "Woden",
+  "Weston Creek",
+  "Inner Belconnen",
+  "Outer Belconnen",
+  "Gungahlin",
+  "Tuggeranong",
+  "Queanbeyan"
+ ],
+ "maps": [
+  {
+   "id": "aranda-bushland",
+   "name": "Aranda Bushland",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/3960d7f27b0d.webp",
+   "graph": "graphs/aranda-bushland.json",
+   "thumb": "thumbs/aranda-bushland.webp",
+   "edgeCount": 107,
+   "widthKm": 3.25,
+   "routeWidths": 6.3,
+   "routeKm": 21,
+   "runs": [
+    {
+     "id": "2430076055",
+     "km": 18.9
+    }
+   ]
+  },
+  {
+   "id": "arboretum",
+   "name": "Arboretum",
+   "region": "Nature Reserves",
+   "done": false,
+   "image": "maps/4f0bb1bb81af.webp",
+   "graph": "graphs/arboretum.json",
+   "thumb": "thumbs/arboretum.webp",
+   "edgeCount": 175,
+   "widthKm": 2.6,
+   "routeWidths": 14.8,
+   "routeKm": 39
+  },
+  {
+   "id": "black-mountain",
+   "name": "Black Mountain",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/bdfbf47405a2.webp",
+   "graph": "graphs/black-mountain.json",
+   "thumb": "thumbs/black-mountain.webp",
+   "edgeCount": 202,
+   "widthKm": 2.7,
+   "routeWidths": 17.4,
+   "routeKm": 47,
+   "runs": [
+    {
+     "id": "9716518018",
+     "km": 50.0
+    }
+   ]
+  },
+  {
+   "id": "botanic-gardens",
+   "name": "Botanic Gardens",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/60b80bc507a4.webp",
+   "graph": "graphs/botanic-gardens.json",
+   "thumb": "thumbs/botanic-gardens.webp",
+   "edgeCount": 516,
+   "widthKm": 0.7,
+   "routeWidths": 32.8,
+   "routeKm": 23,
+   "runs": [
+    {
+     "id": "10242876000",
+     "km": 25.3
+    }
+   ]
+  },
+  {
+   "id": "bruce-ridge",
+   "name": "Bruce Ridge",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/f92ae75da051.webp",
+   "graph": "graphs/bruce-ridge.json",
+   "thumb": "thumbs/bruce-ridge.webp",
+   "edgeCount": 219,
+   "widthKm": null,
+   "routeWidths": 13.5,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "13638755180",
+     "km": 31.5
+    }
+   ]
+  },
+  {
+   "id": "mt-ainslie",
+   "name": "Mt Ainslie",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/680ac5942ae1.webp",
+   "graph": "graphs/mt-ainslie.json",
+   "thumb": "thumbs/mt-ainslie.webp",
+   "edgeCount": 270,
+   "widthKm": 3.4,
+   "routeWidths": 19.6,
+   "routeKm": 67,
+   "runs": [
+    {
+     "id": "10383016671",
+     "km": 73.1
+    }
+   ]
+  },
+  {
+   "id": "mt-rogers",
+   "name": "Mt Rogers",
+   "region": "Nature Reserves",
+   "done": false,
+   "image": "maps/e57ad5d0c86e.webp",
+   "graph": "graphs/mt-rogers.json",
+   "thumb": "thumbs/mt-rogers.webp",
+   "edgeCount": 112,
+   "widthKm": 2.8,
+   "routeWidths": 4.5,
+   "routeKm": 13
+  },
+  {
+   "id": "red-hill-nature-reserve",
+   "name": "Red Hill Nature Reserve",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/99a6a6f58266.webp",
+   "graph": "graphs/red-hill-nature-reserve.json",
+   "thumb": "thumbs/red-hill-nature-reserve.webp",
+   "edgeCount": 202,
+   "widthKm": 3.1,
+   "routeWidths": 14.5,
+   "routeKm": 45,
+   "runs": [
+    {
+     "id": "9760165818",
+     "km": 51.1
+    }
+   ]
+  },
+  {
+   "id": "stromlo",
+   "name": "Stromlo",
+   "region": "Nature Reserves",
+   "done": false,
+   "image": "maps/f80222af9253.webp",
+   "graph": "graphs/stromlo.json",
+   "thumb": "thumbs/stromlo.webp",
+   "edgeCount": 433,
+   "widthKm": null,
+   "routeWidths": 14.5,
+   "routeKm": null
+  },
+  {
+   "id": "the-pinnacle",
+   "name": "The Pinnacle",
+   "region": "Nature Reserves",
+   "done": true,
+   "image": "maps/c24b26bb522b.webp",
+   "graph": "graphs/the-pinnacle.json",
+   "thumb": "thumbs/the-pinnacle.webp",
+   "edgeCount": 102,
+   "widthKm": 5.6,
+   "routeWidths": 6.1,
+   "routeKm": 34,
+   "runs": [
+    {
+     "id": "15097113118",
+     "km": 23.0
+    }
+   ]
+  },
+  {
+   "id": "anu",
+   "name": "ANU",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/7748c328e59c.webp",
+   "graph": "graphs/anu.json",
+   "thumb": "thumbs/anu.webp",
+   "edgeCount": 542,
+   "widthKm": null,
+   "routeWidths": 22.0,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "10310021677",
+     "km": 55.4
+    }
+   ]
+  },
+  {
+   "id": "ainslie",
+   "name": "Ainslie",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/0438b293e984.webp",
+   "graph": "graphs/ainslie.json",
+   "thumb": "thumbs/ainslie.webp",
+   "edgeCount": 289,
+   "widthKm": 5.8,
+   "routeWidths": 8.5,
+   "routeKm": 49,
+   "runs": [
+    {
+     "id": "11772586929",
+     "km": 46.8
+    }
+   ]
+  },
+  {
+   "id": "braddon",
+   "name": "Braddon",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/eb0db2fefb65.webp",
+   "graph": "graphs/braddon.json",
+   "thumb": "thumbs/braddon.webp",
+   "edgeCount": 144,
+   "widthKm": null,
+   "routeWidths": 7.8,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "10345626242",
+     "km": 22.8
+    }
+   ]
+  },
+  {
+   "id": "campbell",
+   "name": "Campbell",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/57d3c01f150c.webp",
+   "graph": "graphs/campbell.json",
+   "thumb": "thumbs/campbell.webp",
+   "edgeCount": 284,
+   "widthKm": 3.1,
+   "routeWidths": 12.3,
+   "routeKm": 38,
+   "runs": [
+    {
+     "id": "9834114882",
+     "km": 39.7
+    }
+   ]
+  },
+  {
+   "id": "civic",
+   "name": "Civic",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/968274087564.webp",
+   "graph": "graphs/civic.json",
+   "thumb": "thumbs/civic.webp",
+   "edgeCount": 287,
+   "widthKm": null,
+   "routeWidths": 10.9,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "9453214774",
+     "km": 31.7
+    }
+   ]
+  },
+  {
+   "id": "dickson",
+   "name": "Dickson",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/5ec8b083030e.webp",
+   "graph": "graphs/dickson.json",
+   "thumb": "thumbs/dickson.webp",
+   "edgeCount": 270,
+   "widthKm": 2.9,
+   "routeWidths": 11.5,
+   "routeKm": 33,
+   "runs": [
+    {
+     "id": "12795632065",
+     "km": 32.2
+    }
+   ]
+  },
+  {
+   "id": "downer",
+   "name": "Downer",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/a684d9155a9b.webp",
+   "graph": "graphs/downer.json",
+   "thumb": "thumbs/downer.webp",
+   "edgeCount": 221,
+   "widthKm": 2.9,
+   "routeWidths": 11.2,
+   "routeKm": 32,
+   "runs": [
+    {
+     "id": "12910863186",
+     "km": 30.8
+    }
+   ]
+  },
+  {
+   "id": "hackett",
+   "name": "Hackett",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/aa6b1c8db808.webp",
+   "graph": "graphs/hackett.json",
+   "thumb": "thumbs/hackett.webp",
+   "edgeCount": 180,
+   "widthKm": 5.8,
+   "routeWidths": 4.7,
+   "routeKm": 28,
+   "runs": [
+    {
+     "id": "12787971008",
+     "km": 27.2
+    }
+   ]
+  },
+  {
+   "id": "north-lyneham",
+   "name": "North Lyneham",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/0040bc0f6645.webp",
+   "graph": "graphs/north-lyneham.json",
+   "thumb": "thumbs/north-lyneham.webp",
+   "edgeCount": 193,
+   "widthKm": 2.9,
+   "routeWidths": 8.5,
+   "routeKm": 25,
+   "runs": [
+    {
+     "id": "13020687052",
+     "km": 32.3
+    }
+   ]
+  },
+  {
+   "id": "reid",
+   "name": "Reid",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/d5479d56b422.webp",
+   "graph": "graphs/reid.json",
+   "thumb": "thumbs/reid.webp",
+   "edgeCount": 138,
+   "widthKm": 2.9,
+   "routeWidths": 6.6,
+   "routeKm": 19,
+   "runs": [
+    {
+     "id": "10484714411",
+     "km": 16.4
+    }
+   ]
+  },
+  {
+   "id": "watson",
+   "name": "Watson",
+   "region": "Inner North",
+   "done": true,
+   "image": "maps/be77ba31998b.webp",
+   "graph": "graphs/watson.json",
+   "thumb": "thumbs/watson.webp",
+   "edgeCount": 355,
+   "widthKm": 5.8,
+   "routeWidths": 9.9,
+   "routeKm": 58,
+   "runs": [
+    {
+     "id": "13110771246",
+     "km": 31.1
+    },
+    {
+     "id": "13691881388",
+     "km": 22.7
+    },
+    {
+     "id": "13140281534",
+     "km": 3.2
+    }
+   ]
+  },
+  {
+   "id": "barton",
+   "name": "Barton",
+   "region": "Inner South",
+   "done": true,
+   "image": "maps/13ea94da68b8.webp",
+   "graph": "graphs/barton.json",
+   "thumb": "thumbs/barton.webp",
+   "edgeCount": 224,
+   "widthKm": null,
+   "routeWidths": 10.9,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "10598708809",
+     "km": 30.4
+    }
+   ]
+  },
+  {
+   "id": "curtin",
+   "name": "Curtin",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/2810cc95fe5e.webp",
+   "graph": "graphs/curtin.json",
+   "thumb": "thumbs/curtin.webp",
+   "edgeCount": 446,
+   "widthKm": null,
+   "routeWidths": 11.7,
+   "routeKm": null
+  },
+  {
+   "id": "forrest",
+   "name": "Forrest",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/4ca2aadb250c.webp",
+   "graph": "graphs/forrest.json",
+   "thumb": "thumbs/forrest.webp",
+   "edgeCount": 184,
+   "widthKm": null,
+   "routeWidths": 5.8,
+   "routeKm": null
+  },
+  {
+   "id": "garran",
+   "name": "Garran",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/b119b7d24c90.webp",
+   "graph": "graphs/garran.json",
+   "thumb": "thumbs/garran.webp",
+   "edgeCount": 221,
+   "widthKm": null,
+   "routeWidths": 6.0,
+   "routeKm": null
+  },
+  {
+   "id": "griffith",
+   "name": "Griffith",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/156495278ba7.webp",
+   "graph": "graphs/griffith.json",
+   "thumb": "thumbs/griffith.webp",
+   "edgeCount": 185,
+   "widthKm": null,
+   "routeWidths": 9.2,
+   "routeKm": null
+  },
+  {
+   "id": "hughes",
+   "name": "Hughes",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/b119b7d24c90.webp",
+   "graph": "graphs/hughes.json",
+   "thumb": "thumbs/hughes.webp",
+   "edgeCount": 188,
+   "widthKm": null,
+   "routeWidths": 4.8,
+   "routeKm": null
+  },
+  {
+   "id": "kingston",
+   "name": "Kingston",
+   "region": "Inner South",
+   "done": true,
+   "image": "maps/e6e830c3d7a1.webp",
+   "graph": "graphs/kingston.json",
+   "thumb": "thumbs/kingston.webp",
+   "edgeCount": 184,
+   "widthKm": null,
+   "routeWidths": 4.6,
+   "routeKm": null,
+   "runs": [
+    {
+     "id": "13721466075",
+     "km": 25.4
+    }
+   ]
+  },
+  {
+   "id": "narrabundah-1",
+   "name": "Narrabundah #1",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/aaab6f9c29b1.webp",
+   "graph": "graphs/narrabundah-1.json",
+   "thumb": "thumbs/narrabundah-1.webp",
+   "edgeCount": 199,
+   "widthKm": null,
+   "routeWidths": 5.4,
+   "routeKm": null
+  },
+  {
+   "id": "parkes",
+   "name": "Parkes",
+   "region": "Inner South",
+   "done": true,
+   "image": "maps/376b6893e556.webp",
+   "graph": "graphs/parkes.json",
+   "thumb": "thumbs/parkes.webp",
+   "edgeCount": 118,
+   "widthKm": null,
+   "routeWidths": 5.6,
+   "routeKm": null
+  },
+  {
+   "id": "red-hill",
+   "name": "Red Hill",
+   "region": "Inner South",
+   "done": false,
+   "image": "maps/3c27fe0e2890.webp",
+   "graph": "graphs/red-hill.json",
+   "thumb": "thumbs/red-hill.webp",
+   "edgeCount": 196,
+   "widthKm": null,
+   "routeWidths": 5.9,
+   "routeKm": null
+  },
+  {
+   "id": "chifley",
+   "name": "Chifley",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/2e63d3863119.webp",
+   "graph": "graphs/chifley.json",
+   "thumb": "thumbs/chifley.webp",
+   "edgeCount": 168,
+   "widthKm": 5.8,
+   "routeWidths": 4.6,
+   "routeKm": 27
+  },
+  {
+   "id": "deakin",
+   "name": "Deakin",
+   "region": "Woden",
+   "done": true,
+   "image": "maps/a9b02e48a4f2.webp",
+   "graph": "graphs/deakin.json",
+   "thumb": "thumbs/deakin.webp",
+   "edgeCount": 188,
+   "widthKm": 5.8,
+   "routeWidths": 6.2,
+   "routeKm": 36,
+   "runs": [
+    {
+     "id": "17066135130",
+     "km": 36.0
+    }
+   ]
+  },
+  {
+   "id": "farrer",
+   "name": "Farrer",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/814efb073e17.webp",
+   "graph": "graphs/farrer.json",
+   "thumb": "thumbs/farrer.webp",
+   "edgeCount": 181,
+   "widthKm": 5.8,
+   "routeWidths": 5.2,
+   "routeKm": 30
+  },
+  {
+   "id": "isaacs",
+   "name": "Isaacs",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/f3d4f904fedf.webp",
+   "graph": "graphs/isaacs.json",
+   "thumb": "thumbs/isaacs.webp",
+   "edgeCount": 205,
+   "widthKm": 5.8,
+   "routeWidths": 4.9,
+   "routeKm": 29
+  },
+  {
+   "id": "lyons",
+   "name": "Lyons",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/e24f19f17a0a.webp",
+   "graph": "graphs/lyons.json",
+   "thumb": "thumbs/lyons.webp",
+   "edgeCount": 176,
+   "widthKm": 5.8,
+   "routeWidths": 4.5,
+   "routeKm": 26
+  },
+  {
+   "id": "mawson",
+   "name": "Mawson",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/fc111beafcbb.webp",
+   "graph": "graphs/mawson.json",
+   "thumb": "thumbs/mawson.webp",
+   "edgeCount": 207,
+   "widthKm": 5.8,
+   "routeWidths": 6.6,
+   "routeKm": 38
+  },
+  {
+   "id": "o-malley",
+   "name": "O'Malley",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/71eb6a953407.webp",
+   "graph": "graphs/o-malley.json",
+   "thumb": "thumbs/o-malley.webp",
+   "edgeCount": 108,
+   "widthKm": 5.8,
+   "routeWidths": 3.5,
+   "routeKm": 21
+  },
+  {
+   "id": "pearce",
+   "name": "Pearce",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/cbf42e8488b3.webp",
+   "graph": "graphs/pearce.json",
+   "thumb": "thumbs/pearce.webp",
+   "edgeCount": 109,
+   "widthKm": 5.8,
+   "routeWidths": 3.3,
+   "routeKm": 19
+  },
+  {
+   "id": "phillip",
+   "name": "Phillip",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/d304b0ce7099.webp",
+   "graph": "graphs/phillip.json",
+   "thumb": "thumbs/phillip.webp",
+   "edgeCount": 189,
+   "widthKm": 5.8,
+   "routeWidths": 5.7,
+   "routeKm": 33
+  },
+  {
+   "id": "torrens",
+   "name": "Torrens",
+   "region": "Woden",
+   "done": false,
+   "image": "maps/cbf42e8488b3.webp",
+   "graph": "graphs/torrens.json",
+   "thumb": "thumbs/torrens.webp",
+   "edgeCount": 216,
+   "widthKm": 5.8,
+   "routeWidths": 5.8,
+   "routeKm": 34
+  },
+  {
+   "id": "yarralumla",
+   "name": "Yarralumla",
+   "region": "Woden",
+   "done": true,
+   "image": "maps/cf6858964955.webp",
+   "graph": "graphs/yarralumla.json",
+   "thumb": "thumbs/yarralumla.webp",
+   "edgeCount": 254,
+   "widthKm": 5.8,
+   "routeWidths": 7.9,
+   "routeKm": 46,
+   "runs": [
+    {
+     "id": "14504980541",
+     "km": 44.4
+    }
+   ]
+  },
+  {
+   "id": "chapman",
+   "name": "Chapman",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/3acf29796fdc.webp",
+   "graph": "graphs/chapman.json",
+   "thumb": "thumbs/chapman.webp",
+   "edgeCount": 180,
+   "widthKm": 5.8,
+   "routeWidths": 4.7,
+   "routeKm": 27
+  },
+  {
+   "id": "coombs",
+   "name": "Coombs",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/f8ddd3fc114a.webp",
+   "graph": "graphs/coombs.json",
+   "thumb": "thumbs/coombs.webp",
+   "edgeCount": 214,
+   "widthKm": 5.8,
+   "routeWidths": 5.7,
+   "routeKm": 33
+  },
+  {
+   "id": "duffy",
+   "name": "Duffy",
+   "region": "Weston Creek",
+   "done": true,
+   "image": "maps/c68883511ed5.webp",
+   "graph": "graphs/duffy.json",
+   "thumb": "thumbs/duffy.webp",
+   "edgeCount": 204,
+   "widthKm": 2.9,
+   "routeWidths": 9.2,
+   "routeKm": 27,
+   "runs": [
+    {
+     "id": "16175618175",
+     "km": 25.4
+    }
+   ]
+  },
+  {
+   "id": "fisher",
+   "name": "Fisher",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/eabe36b108c5.webp",
+   "graph": "graphs/fisher.json",
+   "thumb": "thumbs/fisher.webp",
+   "edgeCount": 232,
+   "widthKm": 5.8,
+   "routeWidths": 10.3,
+   "routeKm": 60
+  },
+  {
+   "id": "greenway",
+   "name": "Greenway",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/52c07bfb6f17.webp",
+   "graph": "graphs/greenway.json",
+   "thumb": "thumbs/greenway.webp",
+   "edgeCount": 130,
+   "widthKm": 5.8,
+   "routeWidths": 4.3,
+   "routeKm": 25
+  },
+  {
+   "id": "holder",
+   "name": "Holder",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/78471e904069.webp",
+   "graph": "graphs/holder.json",
+   "thumb": "thumbs/holder.webp",
+   "edgeCount": 229,
+   "widthKm": 2.9,
+   "routeWidths": 9.6,
+   "routeKm": 28
+  },
+  {
+   "id": "molonglo-valley",
+   "name": "Molonglo Valley",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/6202d3fc3785.webp",
+   "graph": "graphs/molonglo-valley.json",
+   "thumb": "thumbs/molonglo-valley.webp",
+   "edgeCount": 216,
+   "widthKm": 5.8,
+   "routeWidths": 5.2,
+   "routeKm": 30
+  },
+  {
+   "id": "rivett",
+   "name": "Rivett",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/1881b1557bdd.webp",
+   "graph": "graphs/rivett.json",
+   "thumb": "thumbs/rivett.webp",
+   "edgeCount": 189,
+   "widthKm": 2.9,
+   "routeWidths": 9.1,
+   "routeKm": 26
+  },
+  {
+   "id": "stirling",
+   "name": "Stirling",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/2314d1308416.webp",
+   "graph": "graphs/stirling.json",
+   "thumb": "thumbs/stirling.webp",
+   "edgeCount": 147,
+   "widthKm": 2.9,
+   "routeWidths": 6.4,
+   "routeKm": 19
+  },
+  {
+   "id": "wanniassa",
+   "name": "Wanniassa",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/5d2a0a6debc6.webp",
+   "graph": "graphs/wanniassa.json",
+   "thumb": "thumbs/wanniassa.webp",
+   "edgeCount": 492,
+   "widthKm": 5.8,
+   "routeWidths": 13.2,
+   "routeKm": 77
+  },
+  {
+   "id": "waramanga",
+   "name": "Waramanga",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/bb4cb5fd8d34.webp",
+   "graph": "graphs/waramanga.json",
+   "thumb": "thumbs/waramanga.webp",
+   "edgeCount": 181,
+   "widthKm": 2.9,
+   "routeWidths": 9.4,
+   "routeKm": 27
+  },
+  {
+   "id": "weston",
+   "name": "Weston",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/6a8904dc4355.webp",
+   "graph": "graphs/weston.json",
+   "thumb": "thumbs/weston.webp",
+   "edgeCount": 246,
+   "widthKm": 5.8,
+   "routeWidths": 6.1,
+   "routeKm": 35
+  },
+  {
+   "id": "wright",
+   "name": "Wright",
+   "region": "Weston Creek",
+   "done": false,
+   "image": "maps/a917c57284e9.webp",
+   "graph": "graphs/wright.json",
+   "thumb": "thumbs/wright.webp",
+   "edgeCount": 203,
+   "widthKm": 5.8,
+   "routeWidths": 8.4,
+   "routeKm": 49
+  },
+  {
+   "id": "aranda",
+   "name": "Aranda",
+   "region": "Inner Belconnen",
+   "done": true,
+   "image": "maps/9a776570bac7.webp",
+   "graph": "graphs/aranda.json",
+   "thumb": "thumbs/aranda.webp",
+   "edgeCount": 182,
+   "widthKm": 1.9,
+   "routeWidths": 12.8,
+   "routeKm": 24,
+   "runs": [
+    {
+     "id": "12000369958",
+     "km": 23.8
+    }
+   ]
+  },
+  {
+   "id": "belconnen",
+   "name": "Belconnen",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/c47c034a9969.webp",
+   "graph": "graphs/belconnen.json",
+   "thumb": "thumbs/belconnen.webp",
+   "edgeCount": 284,
+   "widthKm": 5.8,
+   "routeWidths": 6.7,
+   "routeKm": 39
+  },
+  {
+   "id": "bruce",
+   "name": "Bruce",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/9fe83c5164b2.webp",
+   "graph": "graphs/bruce.json",
+   "thumb": "thumbs/bruce.webp",
+   "edgeCount": 188,
+   "widthKm": 5.8,
+   "routeWidths": 5.9,
+   "routeKm": 34
+  },
+  {
+   "id": "cook",
+   "name": "Cook",
+   "region": "Inner Belconnen",
+   "done": true,
+   "image": "maps/454d00d7caf5.webp",
+   "graph": "graphs/cook.json",
+   "thumb": "thumbs/cook.webp",
+   "edgeCount": 228,
+   "widthKm": 2.9,
+   "routeWidths": 9.9,
+   "routeKm": 29,
+   "runs": [
+    {
+     "id": "13658926194",
+     "km": 29.4
+    }
+   ]
+  },
+  {
+   "id": "giralang",
+   "name": "Giralang",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/878123109c7e.webp",
+   "graph": "graphs/giralang.json",
+   "thumb": "thumbs/giralang.webp",
+   "edgeCount": 269,
+   "widthKm": 5.8,
+   "routeWidths": 6.0,
+   "routeKm": 35
+  },
+  {
+   "id": "hawker",
+   "name": "Hawker",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/e27965873cf0.webp",
+   "graph": "graphs/hawker.json",
+   "thumb": "thumbs/hawker.webp",
+   "edgeCount": 261,
+   "widthKm": 2.9,
+   "routeWidths": 11.4,
+   "routeKm": 33
+  },
+  {
+   "id": "kaleen",
+   "name": "Kaleen",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/2495d6a91095.webp",
+   "graph": "graphs/kaleen.json",
+   "thumb": "thumbs/kaleen.webp",
+   "edgeCount": 411,
+   "widthKm": 5.8,
+   "routeWidths": 9.8,
+   "routeKm": 57
+  },
+  {
+   "id": "lawson",
+   "name": "Lawson",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/ed46a2d90f37.webp",
+   "graph": "graphs/lawson.json",
+   "thumb": "thumbs/lawson.webp",
+   "edgeCount": 236,
+   "widthKm": 2.9,
+   "routeWidths": 9.9,
+   "routeKm": 29
+  },
+  {
+   "id": "macquarie",
+   "name": "Macquarie",
+   "region": "Inner Belconnen",
+   "done": true,
+   "image": "maps/f91fb5728d68.webp",
+   "graph": "graphs/macquarie.json",
+   "thumb": "thumbs/macquarie.webp",
+   "edgeCount": 235,
+   "widthKm": 2.9,
+   "routeWidths": 10.0,
+   "routeKm": 29,
+   "runs": [
+    {
+     "id": "14360707964",
+     "km": 27.7
+    }
+   ]
+  },
+  {
+   "id": "melba",
+   "name": "Melba",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/af6cab27a45a.webp",
+   "graph": "graphs/melba.json",
+   "thumb": "thumbs/melba.webp",
+   "edgeCount": 225,
+   "widthKm": 5.8,
+   "routeWidths": 5.0,
+   "routeKm": 29
+  },
+  {
+   "id": "university-of-canberra",
+   "name": "University of Canberra",
+   "region": "Inner Belconnen",
+   "done": false,
+   "image": "maps/4ab681f0acae.webp",
+   "graph": "graphs/university-of-canberra.json",
+   "thumb": "thumbs/university-of-canberra.webp",
+   "edgeCount": 277,
+   "widthKm": 2.9,
+   "routeWidths": 9.7,
+   "routeKm": 28
+  },
+  {
+   "id": "whitlam",
+   "name": "Whitlam",
+   "region": "Inner Belconnen",
+   "done": true,
+   "image": "maps/f7dd6f27471f.webp",
+   "graph": "graphs/whitlam.json",
+   "thumb": "thumbs/whitlam.webp",
+   "edgeCount": 250,
+   "widthKm": 5.8,
+   "routeWidths": 5.4,
+   "routeKm": 31,
+   "runs": [
+    {
+     "id": "14288378590",
+     "km": 32.5
+    }
+   ]
+  },
+  {
+   "id": "charnwood",
+   "name": "Charnwood",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/1115a90d7501.webp",
+   "graph": "graphs/charnwood.json",
+   "thumb": "thumbs/charnwood.webp",
+   "edgeCount": 298,
+   "widthKm": 5.8,
+   "routeWidths": 7.0,
+   "routeKm": 41
+  },
+  {
+   "id": "dunlop",
+   "name": "Dunlop",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/3f4faf0ead9a.webp",
+   "graph": "graphs/dunlop.json",
+   "thumb": "thumbs/dunlop.webp",
+   "edgeCount": 314,
+   "widthKm": 5.8,
+   "routeWidths": 7.5,
+   "routeKm": 43
+  },
+  {
+   "id": "evatt",
+   "name": "Evatt",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/3222769ae976.webp",
+   "graph": "graphs/evatt.json",
+   "thumb": "thumbs/evatt.webp",
+   "edgeCount": 245,
+   "widthKm": 5.8,
+   "routeWidths": 6.6,
+   "routeKm": 39
+  },
+  {
+   "id": "florey",
+   "name": "Florey",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/fc8bf1d1e324.webp",
+   "graph": "graphs/florey.json",
+   "thumb": "thumbs/florey.webp",
+   "edgeCount": 289,
+   "widthKm": 5.8,
+   "routeWidths": 6.5,
+   "routeKm": 38,
+   "runs": [
+    {
+     "id": "14432304640",
+     "km": 39.0
+    }
+   ]
+  },
+  {
+   "id": "flynn",
+   "name": "Flynn",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/9a11dd4b6464.webp",
+   "graph": "graphs/flynn.json",
+   "thumb": "thumbs/flynn.webp",
+   "edgeCount": 213,
+   "widthKm": 5.8,
+   "routeWidths": 4.9,
+   "routeKm": 29
+  },
+  {
+   "id": "fraser",
+   "name": "Fraser",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/cedcb9534ef4.webp",
+   "graph": "graphs/fraser.json",
+   "thumb": "thumbs/fraser.webp",
+   "edgeCount": 196,
+   "widthKm": 5.8,
+   "routeWidths": 4.6,
+   "routeKm": 26
+  },
+  {
+   "id": "higgins",
+   "name": "Higgins",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/64d4047b7bb2.webp",
+   "graph": "graphs/higgins.json",
+   "thumb": "thumbs/higgins.webp",
+   "edgeCount": 178,
+   "widthKm": 5.8,
+   "routeWidths": 4.8,
+   "routeKm": 28,
+   "runs": [
+    {
+     "id": "15294928341",
+     "km": 25.5
+    }
+   ]
+  },
+  {
+   "id": "holt",
+   "name": "Holt",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/6b899927a369.webp",
+   "graph": "graphs/holt.json",
+   "thumb": "thumbs/holt.webp",
+   "edgeCount": 273,
+   "widthKm": 2.9,
+   "routeWidths": 12.0,
+   "routeKm": 35,
+   "runs": [
+    {
+     "id": "15012093538",
+     "km": 33.0
+    }
+   ]
+  },
+  {
+   "id": "latham",
+   "name": "Latham",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/72ef2cf9148f.webp",
+   "graph": "graphs/latham.json",
+   "thumb": "thumbs/latham.webp",
+   "edgeCount": 214,
+   "widthKm": 5.8,
+   "routeWidths": 5.1,
+   "routeKm": 30,
+   "runs": [
+    {
+     "id": "15565564152",
+     "km": 30.0
+    }
+   ]
+  },
+  {
+   "id": "macgregor",
+   "name": "Macgregor",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/13f051f09bd1.webp",
+   "graph": "graphs/macgregor.json",
+   "thumb": "thumbs/macgregor.webp",
+   "edgeCount": 403,
+   "widthKm": 5.8,
+   "routeWidths": 9.3,
+   "routeKm": 54
+  },
+  {
+   "id": "mackellar",
+   "name": "Mackellar",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/fb53dffd8402.webp",
+   "graph": "graphs/mackellar.json",
+   "thumb": "thumbs/mackellar.webp",
+   "edgeCount": 218,
+   "widthKm": 5.8,
+   "routeWidths": 4.9,
+   "routeKm": 28
+  },
+  {
+   "id": "page",
+   "name": "Page",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/4680b6644bb9.webp",
+   "graph": "graphs/page.json",
+   "thumb": "thumbs/page.webp",
+   "edgeCount": 242,
+   "widthKm": 2.9,
+   "routeWidths": 9.9,
+   "routeKm": 29,
+   "runs": [
+    {
+     "id": "15804507670",
+     "km": 27.1
+    }
+   ]
+  },
+  {
+   "id": "scullin",
+   "name": "Scullin",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/508daebd96f9.webp",
+   "graph": "graphs/scullin.json",
+   "thumb": "thumbs/scullin.webp",
+   "edgeCount": 245,
+   "widthKm": 2.9,
+   "routeWidths": 10.6,
+   "routeKm": 31
+  },
+  {
+   "id": "spence",
+   "name": "Spence",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/c1dab8b71879.webp",
+   "graph": "graphs/spence.json",
+   "thumb": "thumbs/spence.webp",
+   "edgeCount": 190,
+   "widthKm": 5.8,
+   "routeWidths": 4.5,
+   "routeKm": 26
+  },
+  {
+   "id": "strathnairn",
+   "name": "Strathnairn",
+   "region": "Outer Belconnen",
+   "done": false,
+   "image": "maps/676bb2294405.webp",
+   "graph": "graphs/strathnairn.json",
+   "thumb": "thumbs/strathnairn.webp",
+   "edgeCount": 240,
+   "widthKm": 5.8,
+   "routeWidths": 4.6,
+   "routeKm": 27
+  },
+  {
+   "id": "weetangera",
+   "name": "Weetangera",
+   "region": "Outer Belconnen",
+   "done": true,
+   "image": "maps/4e9579c79c09.webp",
+   "graph": "graphs/weetangera.json",
+   "thumb": "thumbs/weetangera.webp",
+   "edgeCount": 194,
+   "widthKm": 2.9,
+   "routeWidths": 9.6,
+   "routeKm": 28,
+   "runs": [
+    {
+     "id": "14371396461",
+     "km": 26.3
+    }
+   ]
+  },
+  {
+   "id": "amaroo",
+   "name": "Amaroo",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/dc1cc86e5461.webp",
+   "graph": "graphs/amaroo.json",
+   "thumb": "thumbs/amaroo.webp",
+   "edgeCount": 288,
+   "widthKm": 5.8,
+   "routeWidths": 6.1,
+   "routeKm": 36
+  },
+  {
+   "id": "bonner",
+   "name": "Bonner",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/7b1772247577.webp",
+   "graph": "graphs/bonner.json",
+   "thumb": "thumbs/bonner.webp",
+   "edgeCount": 339,
+   "widthKm": 5.8,
+   "routeWidths": 7.4,
+   "routeKm": 43
+  },
+  {
+   "id": "casey",
+   "name": "Casey",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/3acb5dd97ad4.webp",
+   "graph": "graphs/casey.json",
+   "thumb": "thumbs/casey.webp",
+   "edgeCount": 308,
+   "widthKm": 5.8,
+   "routeWidths": 6.5,
+   "routeKm": 38
+  },
+  {
+   "id": "crace",
+   "name": "Crace",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/00f2ec13b97b.webp",
+   "graph": "graphs/crace.json",
+   "thumb": "thumbs/crace.webp",
+   "edgeCount": 235,
+   "widthKm": 2.9,
+   "routeWidths": 10.2,
+   "routeKm": 29
+  },
+  {
+   "id": "forde",
+   "name": "Forde",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/a240815e3825.webp",
+   "graph": "graphs/forde.json",
+   "thumb": "thumbs/forde.webp",
+   "edgeCount": 265,
+   "widthKm": 5.8,
+   "routeWidths": 5.4,
+   "routeKm": 32
+  },
+  {
+   "id": "franklin",
+   "name": "Franklin",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/0b3f9c4dfd3d.webp",
+   "graph": "graphs/franklin.json",
+   "thumb": "thumbs/franklin.webp",
+   "edgeCount": 358,
+   "widthKm": 5.8,
+   "routeWidths": 7.2,
+   "routeKm": 42
+  },
+  {
+   "id": "gungahlin-1",
+   "name": "Gungahlin #1",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/e3dc30f2069d.webp",
+   "graph": "graphs/gungahlin-1.json",
+   "thumb": "thumbs/gungahlin-1.webp",
+   "edgeCount": 215,
+   "widthKm": 5.8,
+   "routeWidths": 4.5,
+   "routeKm": 26
+  },
+  {
+   "id": "gungahlin-2",
+   "name": "Gungahlin #2",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/e3dc30f2069d.webp",
+   "graph": "graphs/gungahlin-2.json",
+   "thumb": "thumbs/gungahlin-2.webp",
+   "edgeCount": 269,
+   "widthKm": 5.8,
+   "routeWidths": 6.2,
+   "routeKm": 36
+  },
+  {
+   "id": "gungahlin-3",
+   "name": "Gungahlin #3",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/e3dc30f2069d.webp",
+   "graph": "graphs/gungahlin-3.json",
+   "thumb": "thumbs/gungahlin-3.webp",
+   "edgeCount": 127,
+   "widthKm": 5.8,
+   "routeWidths": 3.0,
+   "routeKm": 17
+  },
+  {
+   "id": "hall",
+   "name": "Hall",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/56e1c3446104.webp",
+   "graph": "graphs/hall.json",
+   "thumb": "thumbs/hall.webp",
+   "edgeCount": 112,
+   "widthKm": 2.9,
+   "routeWidths": 7.5,
+   "routeKm": 22
+  },
+  {
+   "id": "harrison",
+   "name": "Harrison",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/a32acc43dfe5.webp",
+   "graph": "graphs/harrison.json",
+   "thumb": "thumbs/harrison.webp",
+   "edgeCount": 252,
+   "widthKm": 5.8,
+   "routeWidths": 5.9,
+   "routeKm": 34
+  },
+  {
+   "id": "jacka",
+   "name": "Jacka",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/237d1372cbd4.webp",
+   "graph": "graphs/jacka.json",
+   "thumb": "thumbs/jacka.webp",
+   "edgeCount": 184,
+   "widthKm": 5.8,
+   "routeWidths": 4.7,
+   "routeKm": 27
+  },
+  {
+   "id": "mitchell",
+   "name": "Mitchell",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/89753895bed4.webp",
+   "graph": "graphs/mitchell.json",
+   "thumb": "thumbs/mitchell.webp",
+   "edgeCount": 111,
+   "widthKm": 5.8,
+   "routeWidths": 5.7,
+   "routeKm": 33
+  },
+  {
+   "id": "moncrieff",
+   "name": "Moncrieff",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/31ed4e244d7f.webp",
+   "graph": "graphs/moncrieff.json",
+   "thumb": "thumbs/moncrieff.webp",
+   "edgeCount": 207,
+   "widthKm": 5.8,
+   "routeWidths": 4.9,
+   "routeKm": 28
+  },
+  {
+   "id": "ngunnawal-1",
+   "name": "Ngunnawal #1",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/3acb5dd97ad4.webp",
+   "graph": "graphs/ngunnawal-1.json",
+   "thumb": "thumbs/ngunnawal-1.webp",
+   "edgeCount": 243,
+   "widthKm": 5.8,
+   "routeWidths": 4.7,
+   "routeKm": 27
+  },
+  {
+   "id": "ngunnawal-2",
+   "name": "Ngunnawal #2",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/3acb5dd97ad4.webp",
+   "graph": "graphs/ngunnawal-2.json",
+   "thumb": "thumbs/ngunnawal-2.webp",
+   "edgeCount": 344,
+   "widthKm": 5.8,
+   "routeWidths": 6.7,
+   "routeKm": 39
+  },
+  {
+   "id": "nicholls",
+   "name": "Nicholls",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/da5524b70804.webp",
+   "graph": "graphs/nicholls.json",
+   "thumb": "thumbs/nicholls.webp",
+   "edgeCount": 308,
+   "widthKm": 5.8,
+   "routeWidths": 7.6,
+   "routeKm": 44
+  },
+  {
+   "id": "palmerston",
+   "name": "Palmerston",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/d64a79c4f700.webp",
+   "graph": "graphs/palmerston.json",
+   "thumb": "thumbs/palmerston.webp",
+   "edgeCount": 345,
+   "widthKm": 2.9,
+   "routeWidths": 13.0,
+   "routeKm": 38
+  },
+  {
+   "id": "taylor",
+   "name": "Taylor",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/e814bcb9d0f2.webp",
+   "graph": "graphs/taylor.json",
+   "thumb": "thumbs/taylor.webp",
+   "edgeCount": 284,
+   "widthKm": 5.8,
+   "routeWidths": 6.6,
+   "routeKm": 38
+  },
+  {
+   "id": "throsby",
+   "name": "Throsby",
+   "region": "Gungahlin",
+   "done": false,
+   "image": "maps/9ae2eb87b071.webp",
+   "graph": "graphs/throsby.json",
+   "thumb": "thumbs/throsby.webp",
+   "edgeCount": 179,
+   "widthKm": 5.8,
+   "routeWidths": 4.1,
+   "routeKm": 24
+  },
+  {
+   "id": "banks",
+   "name": "Banks",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/13fa3c226cd1.webp",
+   "graph": "graphs/banks.json",
+   "thumb": "thumbs/banks.webp",
+   "edgeCount": 270,
+   "widthKm": 5.8,
+   "routeWidths": 5.9,
+   "routeKm": 34
+  },
+  {
+   "id": "bonython",
+   "name": "Bonython",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/7f79a6f256d5.webp",
+   "graph": "graphs/bonython.json",
+   "thumb": "thumbs/bonython.webp",
+   "edgeCount": 192,
+   "widthKm": 5.8,
+   "routeWidths": 4.9,
+   "routeKm": 28
+  },
+  {
+   "id": "calwell",
+   "name": "Calwell",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/5e5d56b34cc0.webp",
+   "graph": "graphs/calwell.json",
+   "thumb": "thumbs/calwell.webp",
+   "edgeCount": 337,
+   "widthKm": 5.8,
+   "routeWidths": 8.6,
+   "routeKm": 50
+  },
+  {
+   "id": "chisholm",
+   "name": "Chisholm",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/3601978eeffd.webp",
+   "graph": "graphs/chisholm.json",
+   "thumb": "thumbs/chisholm.webp",
+   "edgeCount": 341,
+   "widthKm": 5.8,
+   "routeWidths": 7.7,
+   "routeKm": 45
+  },
+  {
+   "id": "conder",
+   "name": "Conder",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/3585fc1d79d1.webp",
+   "graph": "graphs/conder.json",
+   "thumb": "thumbs/conder.webp",
+   "edgeCount": 294,
+   "widthKm": 5.8,
+   "routeWidths": 7.1,
+   "routeKm": 41
+  },
+  {
+   "id": "fadden",
+   "name": "Fadden",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/5f95cdba3320.webp",
+   "graph": "graphs/fadden.json",
+   "thumb": "thumbs/fadden.webp",
+   "edgeCount": 194,
+   "widthKm": 5.8,
+   "routeWidths": 4.6,
+   "routeKm": 27
+  },
+  {
+   "id": "gilmore",
+   "name": "Gilmore",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/3601978eeffd.webp",
+   "graph": "graphs/gilmore.json",
+   "thumb": "thumbs/gilmore.webp",
+   "edgeCount": 207,
+   "widthKm": 5.8,
+   "routeWidths": 5.1,
+   "routeKm": 29
+  },
+  {
+   "id": "gordon",
+   "name": "Gordon",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/77b8277b94a2.webp",
+   "graph": "graphs/gordon.json",
+   "thumb": "thumbs/gordon.webp",
+   "edgeCount": 248,
+   "widthKm": 5.8,
+   "routeWidths": 5.4,
+   "routeKm": 31
+  },
+  {
+   "id": "gowrie",
+   "name": "Gowrie",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/b5197d23a980.webp",
+   "graph": "graphs/gowrie.json",
+   "thumb": "thumbs/gowrie.webp",
+   "edgeCount": 207,
+   "widthKm": 5.8,
+   "routeWidths": 4.8,
+   "routeKm": 28
+  },
+  {
+   "id": "isabella-plains",
+   "name": "Isabella Plains",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/c43a3715d8ca.webp",
+   "graph": "graphs/isabella-plains.json",
+   "thumb": "thumbs/isabella-plains.webp",
+   "edgeCount": 204,
+   "widthKm": 5.8,
+   "routeWidths": 5.6,
+   "routeKm": 33
+  },
+  {
+   "id": "kambah-mini",
+   "name": "Kambah Mini",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/e169fcfd373e.webp",
+   "graph": "graphs/kambah-mini.json",
+   "thumb": "thumbs/kambah-mini.webp",
+   "edgeCount": 135,
+   "widthKm": 2.9,
+   "routeWidths": 7.4,
+   "routeKm": 21
+  },
+  {
+   "id": "kambah-north",
+   "name": "Kambah North",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/ab30959cad68.webp",
+   "graph": "graphs/kambah-north.json",
+   "thumb": "thumbs/kambah-north.webp",
+   "edgeCount": 461,
+   "widthKm": 5.8,
+   "routeWidths": 11.6,
+   "routeKm": 67
+  },
+  {
+   "id": "kambah-south",
+   "name": "Kambah South",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/e48e1eec7694.webp",
+   "graph": "graphs/kambah-south.json",
+   "thumb": "thumbs/kambah-south.webp",
+   "edgeCount": 518,
+   "widthKm": 5.8,
+   "routeWidths": 13.0,
+   "routeKm": 75
+  },
+  {
+   "id": "macarthur",
+   "name": "Macarthur",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/dd1b6b42d0a4.webp",
+   "graph": "graphs/macarthur.json",
+   "thumb": "thumbs/macarthur.webp",
+   "edgeCount": 149,
+   "widthKm": 2.9,
+   "routeWidths": 6.8,
+   "routeKm": 20
+  },
+  {
+   "id": "monash",
+   "name": "Monash",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/321bc2830434.webp",
+   "graph": "graphs/monash.json",
+   "thumb": "thumbs/monash.webp",
+   "edgeCount": 292,
+   "widthKm": 5.8,
+   "routeWidths": 6.9,
+   "routeKm": 40
+  },
+  {
+   "id": "oxley",
+   "name": "Oxley",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/6e6dae146e18.webp",
+   "graph": "graphs/oxley.json",
+   "thumb": "thumbs/oxley.webp",
+   "edgeCount": 255,
+   "widthKm": 2.9,
+   "routeWidths": 9.9,
+   "routeKm": 29
+  },
+  {
+   "id": "richardson",
+   "name": "Richardson",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/3601978eeffd.webp",
+   "graph": "graphs/richardson.json",
+   "thumb": "thumbs/richardson.webp",
+   "edgeCount": 177,
+   "widthKm": 5.8,
+   "routeWidths": 4.8,
+   "routeKm": 28
+  },
+  {
+   "id": "theodore",
+   "name": "Theodore",
+   "region": "Tuggeranong",
+   "done": false,
+   "image": "maps/e972dbd6e2e4.webp",
+   "graph": "graphs/theodore.json",
+   "thumb": "thumbs/theodore.webp",
+   "edgeCount": 220,
+   "widthKm": 5.8,
+   "routeWidths": 5.7,
+   "routeKm": 33
+  },
+  {
+   "id": "crestwood",
+   "name": "Crestwood",
+   "region": "Queanbeyan",
+   "done": false,
+   "image": "maps/d74fe9dddd31.webp",
+   "graph": "graphs/crestwood.json",
+   "thumb": "thumbs/crestwood.webp",
+   "edgeCount": 265,
+   "widthKm": null,
+   "routeWidths": 9.0,
+   "routeKm": null
+  },
+  {
+   "id": "queanbeyan-east",
+   "name": "Queanbeyan East",
+   "region": "Queanbeyan",
+   "done": false,
+   "image": "maps/d74fe9dddd31.webp",
+   "graph": "graphs/queanbeyan-east.json",
+   "thumb": "thumbs/queanbeyan-east.webp",
+   "edgeCount": 183,
+   "widthKm": null,
+   "routeWidths": 7.0,
+   "routeKm": null
+  }
+ ]
+}

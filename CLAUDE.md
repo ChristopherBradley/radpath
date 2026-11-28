@@ -20,6 +20,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v  # Python tests
 PYTHONPATH=src python3 -m unittest tests.test_double_edges.Test_double_edges.test_kite  # one Python test
 node --test tests/route.test.js                          # JS tests (on Node 16, `node tests/route.test.js` lists each test)
 open javascript_version/index.html                       # web app; works from file:// too, there's no build step
+python3 -m http.server 8000 -d javascript_version         # needed to try "Browse maps" locally (fetch() fails on file://)
+PYTHONPATH=src python3 tools/build_collection.py ~/Documents/Maps/radpath --report  # rebuild the map collection (drop --report to write it)
 ```
 
 Modules in `src/` import each other as top-level modules (`from double_edges import ...`), so `src/` must be on `sys.path`.
@@ -55,6 +57,36 @@ The pipeline runs in three steps. In Python they are `double_edges.py`, `euler_p
   - **Open saved graph** accepts that file, or a bare-array Python `edges.json`. A Python file is converted using `screen.width`/`screen.height`, which is a best-effort guess at the Tk canvas scale.
   - State is autosaved to IndexedDB.
   - Uploading a new map clears the graph, after a confirmation.
+
+## Map collection ("Browse maps")
+
+`javascript_version/collection/` is **generated**, so don't edit it by hand. `tools/build_collection.py` builds it from the user's local folder of Python-app maps (`~/Documents/Maps/radpath`, not in the repo). It holds:
+- `index.json`: regions, plus a list of maps with `{id, name, region, done, image, graph, thumb, edgeCount, widthKm, routeWidths, routeKm}`, and `runs: [{id, km}]` (Strava activities) on maps that have been run.
+- `maps/*.webp`: the basemaps.
+- `graphs/*.json`: `{edges}` in basemap pixels.
+- `thumbs/*.webp`: thumbnails, cropped to the graph, with the rainbow route drawn on them.
+
+How the builder works:
+- **Pairing by content.** Filenames are inconsistent, so each edges `.json` is paired with an image in the same folder by score. The graph is overlaid at each plausible Tk screen scale (the `SCREENS` list, plus 1.0), and the score is the fraction of points sampled along the edges that land on OSM road or path colours. Route screenshots score low because the route lines cover the roads.
+- **Overrides.** `OVERRIDES` fixes names, regions, and `widthKm` (`None` hides the km). Setting `accept: True` keeps a pairing that was checked by eye but scored below `MIN_SCORE`. `basemap` and `scale` pin the image and scale when the best-scoring ones are wrong. `include` takes a file from inside an `EXCLUDE` folder; `EXCLUDE` skips the archived folder and maps marked "(bad map)".
+- **Check new maps by eye.** When adding maps, run `--report`, then view overlays of anything flagged or skipped before trusting or dropping it.
+  - A low score usually means the basemap isn't OpenStreetMap (satellite with a Strava heatmap, a park map, a photo of a sign), or that many edges run through grass. It rarely means the graph is misaligned.
+  - Most basemaps are 2880x1800 retina screenshots drawn on a 1440x900 screen, so try scale 0.5 first.
+  - To check a graph against its route screenshot, draw the edges on it at 2x: route screenshots of the full canvas are retina.
+- **Done vs not done.** A map counts as `done` (already run) if its edges are inside `DONE_FOLDER` ("口 Done"), a same-named route image sits directly in that folder, or its override sets `done: True`. The user titles these runs "Exploring <map>" on Strava, so that list is a cross-check. `RUNS` maps each run map's name to its Strava activities and the distance actually run (several entries for a route run in parts). Gallery cards show that distance, linked to Strava, instead of the planned route's length. The Strava export is in `~/repos/Other/strava_kudos/data` (`activities_list.json`, plus `export/activities.csv` for runs before 2020). The gallery shows "Done (as of `DONE_AS_OF`)" and "Not done yet" as separate sections, each grouped by region in `REGION_ORDER` (Nature Reserves first). Update `DONE_AS_OF` when rebuilding.
+- **Incremental rebuilds.** Builds keep committed images byte-for-byte identical:
+  - Basemaps are named by a hash of the source screenshot and only encoded when missing (`--reencode` forces it).
+  - Map ids are assigned independently of display order.
+  - Unused files are removed.
+  - Changing order, names, regions or done status therefore only rewrites `index.json`. A full build takes about 8 minutes, mostly basemap matching.
+- **Traced graphs.** The Aranda, Reid, Campbell and Parkes edges files in the source folder were traced from their route screenshots because the originals weren't saved. Each traced graph reproduces the route length on its screenshot.
+- **Credit line.** `CREDIT` names the few basemaps that aren't OpenStreetMap, so keep it accurate when adding maps.
+- **Map width in km.** `widthKm` comes from the "5.8km"-style suffix in a basemap's filename (the real width of the screenshot). The app shows "≈ N km" next to map widths when it's known, and saves it as `mapWidthKm` in saved files.
+
+How the app uses it:
+- The gallery loads with `fetch()`, so it only works over http (GitHub Pages, or a local `http.server`).
+- Opening a map sets `map.source = id` and the URL to `#map=<id>`, which is a shareable link. On startup or `hashchange` the app opens that map, unless the restored autosave is already that map. That way, reloading doesn't discard edits.
+- Uploading your own map, opening a file, or Reset clears the link.
 
 ## Editing interaction rules (shared by all front-ends)
 
