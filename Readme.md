@@ -36,3 +36,19 @@ Install brew dependences: `brew install ghostscript python-tk`
 * Step 5: Click "Download Route" (or take a screenshot) to save a copy
 
 Happy running!
+
+## Code structure
+
+In the browser, `generateRoute` calls `chooseDoubleEdges` to pick the edges to repeat, then `eulerPath` to order the route and colour its loops. The desktop app and the offline map builder use the corresponding Python functions.
+
+```mermaid
+graph TD
+    web["Browser<br/>javascript_version/index.html"] -->|calls| js["javascript_version/route.js<br/>generateRoute"]
+    web -->|fetches| maps["javascript_version/collection/"]
+    builder["Offline map builder<br/>tools/build_collection.py"] -->|writes| maps
+    builder -->|calls| python["src/double_edges.py<br/>choose_double_edges"]
+    desktop["Desktop<br/>src/main.py"] -->|calls| python
+    python -->|edges to repeat| traversal["src/euler_path.py<br/>euler_path"]
+```
+
+The builder draws route thumbnails and calculates distances for "Browse maps". When you select a map, the browser fetches its image and graph and generates the route locally.
