@@ -98,6 +98,29 @@
     }
     .zoom button:disabled { opacity: 0.6; color: var(--muted); }
     .zoom .fit { font-size: 12px; font-weight: 600; }
+    #info {
+      width: min(32rem, 94vw);
+      max-height: 90vh;
+      padding: 0 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--ink);
+    }
+    #info::backdrop { background: rgba(0, 0, 0, 0.4); }
+    #info form {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    #info h2 { margin: 0; font-size: 18px; }
+    #info ol { padding-left: 20px; }
+    #info li { margin: 10px 0; }
     .gallery {
       position: fixed;
       inset: 0;
@@ -196,6 +219,7 @@
     <button id="saveBtn" title="Download one .json file containing the map and the graph, to open again later">Save graph + map</button>
     <button id="imageBtn" title="Download a PNG of the map with the route drawn on it" disabled>Download route image</button>
     <button id="resetBtn" title="Clear the map and the graph">Reset</button>
+    <button id="infoBtn" aria-haspopup="dialog" aria-controls="info">Info</button>
     <span id="message" class="message muted" role="status" aria-live="polite"></span>
   </header>
   <p class="help">
@@ -211,6 +235,24 @@
       <button id="zoomFitBtn" class="fit" title="Show the whole map (0)" aria-label="Show the whole map">Fit</button>
     </div>
   </main>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <form method="dialog">
+      <h2 id="infoTitle">How to use RadPath</h2>
+      <button autofocus>Close</button>
+    </form>
+    <p>RadPath plans a run that covers every path you draw. Some paths may need a second pass.</p>
+    <ol>
+      <li><strong>Choose a map.</strong> Use Browse maps or Upload map, or start on the blank canvas.</li>
+      <li><strong>Draw connected paths.</strong> Click or tap to add a point. Drag between points to
+        connect them. Trace a connection again to remove it. Tap or click an isolated point to delete it.</li>
+      <li><strong>Move around.</strong> Scroll or pinch to zoom. Right-drag or use two fingers to pan.
+        Select Fit to see the whole map.</li>
+      <li><strong>Generate route</strong> draws the route in colour. A distance of 2 × map width
+        means the run is twice as long as the map is wide.</li>
+      <li><strong>Save graph + map</strong> keeps an editable copy for Open saved graph.
+        Use Download route image for a picture of the finished route.</li>
+    </ol>
+  </dialog>
   <div id="gallery" class="gallery" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" hidden>
     <div class="gallery-head">
       <h2 id="galleryTitle">Map collection</h2>
@@ -547,7 +589,9 @@
     $('zoomInBtn').addEventListener('click', () => zoomAt(stageCentre(), ZOOM_STEP));
     $('zoomOutBtn').addEventListener('click', () => zoomAt(stageCentre(), 1 / ZOOM_STEP));
     $('zoomFitBtn').addEventListener('click', showWholeMap);
+    $('infoBtn').addEventListener('click', () => $('info').showModal());
     window.addEventListener('keydown', (event) => {
+      if ($('info').open) return;
       if (event.key === 'Escape' && !$('gallery').hidden) closeGallery();
       if (event.metaKey || event.ctrlKey || event.altKey) return; // leave browser zoom alone
       if (!$('gallery').hidden || event.target.closest('input, textarea')) return; // typing, not zooming
